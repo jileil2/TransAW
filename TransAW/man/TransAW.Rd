@@ -6,7 +6,7 @@
 \alias{coef.TransAW}
 \alias{predict.TransAW}
 \alias{plot.TransAW}
-\title{Fit a Target Linear Regression with Adaptive Source Weights}
+\title{Adaptive Weighting of Sources for Target Linear Regression}
 \description{Estimate target regression coefficients from one target sample and
 one or more source samples using two-fold cross-fitting.}
 \usage{
@@ -32,11 +32,11 @@ at least six source observations in total. Use the same predictors and units in 
 Named predictors are aligned by name. Unnamed matrices are aligned by position.}
 \item{multiplier}{Nonnegative multiplier for the penalty on the weights of sources.
 This is separate from the lasso regularization parameters selected by
-cross-validation. The default is 0.01. Zero removes the penalty on source weights.}
+cross-validation. The default is 0.01. Zero removes the penalty on weights of sources.}
 \item{seed}{Nonnegative integer controlling the two-fold target split for cross-fitting and the regression CV folds.
 The fit preserves the caller's random-number state.}
 \item{coordinates}{Coordinates for the orthogonal correction. The kinase
-analysis uses analytic derivatives in the source weights (the default).
+analysis uses analytic derivatives in the weights of sources (the default).
 The simulation uses finite differences in centered log-weight coordinates.
 Numerical Hessian stabilization is applied in the chosen coordinates.}
 \item{fold_weights}{Optional matrix for replaying a previous weight search.
@@ -54,16 +54,15 @@ current sample size, rounded down.}
 \item{object, x}{A fitted TransAW model.}
 \item{newdata}{A numeric design matrix or data frame for new observations.
 For a formula fit, data frames may contain additional columns.}
-\item{y}{Unused in a source-weight plot.}
+\item{y}{Unused in a plot of the weights of sources.}
 \item{...}{Additional arguments. The plot passes these to \code{barplot}.}
 }
 \details{
 The estimator uses squared-error loss for linear regression without an
-intercept or automatic predictor standardization. At each candidate vector
-of source weights, weighted cross-validation selects the source lasso
+intercept or automatic predictor standardization. For each candidate vector of weights, weighted cross-validation selects the source lasso
 regularization parameter using the one-standard-error rule (\code{lambda.1se}).
 The source CV folds remain fixed throughout the weight search. The resulting
-lasso selects the predictors used in the post-lasso weighted least-squares refit,
+lasso selects the predictors used in the post-lasso least-squares estimator,
 with a small ridge term for numerical stability. Starting at
 weights proportional to source sizes, COBYLA searches the simplex using one
 target fold's mean squared prediction error plus a weighted squared deviation
@@ -73,7 +72,7 @@ floored at \code{1e-10}). Each observation in source k receives its source's
 weight divided by its sample size, with a small numerical weight floor in the
 lasso solver.
 
-The complementary target fold supplies the orthogonal correction for source-weight estimation
+The complementary target fold supplies the orthogonal correction for estimation of the weights of sources
 and a sparse target adjustment estimated by lasso regression of the target
 residuals on the predictors, with its regularization parameter also selected
 using \code{lambda.1se}. The one-standard-error rule selects the largest
@@ -88,7 +87,7 @@ in its training subsets.
 \value{
 \code{TransAW()} returns an object of class \code{TransAW} with components
 \item{coefficients}{Target regression coefficient vector averaged over the two cross-fitting directions.}
-\item{weights, fold_weights}{Source weights averaged over the two target folds and a matrix with each
+\item{weights, fold_weights}{Weights of sources averaged over the two target folds and a matrix with each
 direction's weights. Row A_to_B learns weights on fold A and adjusts on B.}
 \item{diagnostics}{One row per direction with fold sizes, penalized objective,
 optimizer status, effective source sample size, score norm and Hessian diagnostics.}
@@ -103,9 +102,8 @@ initial weights proportional to source sample sizes.}
 \item{source_sizes, predictors, formula, call}{Source sample sizes, target
 predictor names (or NULL), supplied formula and matched call.}
 \code{coef} returns the coefficient vector. \code{predict} returns one numeric
-prediction per row. \code{summary} returns the model dimensions, source-weight
-table, penalty multiplier and fold diagnostics. \code{plot} displays the mean
-source weights and invisibly returns bar positions.
+prediction per row. \code{summary} returns the model dimensions, table of the weights of sources, penalty multiplier and fold diagnostics. \code{plot} displays the mean
+weights of sources and invisibly returns bar positions.
 }
 \examples{
 set.seed(3)

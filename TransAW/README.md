@@ -1,19 +1,19 @@
 # TransAW
 
-**TransAW** is an R package for **adaptive source weighting in high-dimensional linear regression**. It estimates a target regression coefficient vector using data from multiple source populations, which may differ from the target and from one another.
+**TransAW** is an R package for **adaptive weighting of sources in high-dimensional linear regression**. It estimates a target regression coefficient vector using data from multiple source populations, which may differ from the target and from one another.
 
-Trans-AW estimates **continuous source weights using the empirical prediction loss in the target sample**. The weights balance agreement with the target against the precision gained from combining source data. Since the target sample is also used to estimate these weights, Trans-AW uses orthogonalization and cross-fitting to limit the effect of weight-estimation error. A final sparse adjustment accounts for differences between the weighted source regression and the target regression.
+Trans-AW estimates **continuous weights of sources using the empirical prediction loss in the target sample**. The weights balance agreement with the target against the precision gained from combining source data. Since the target sample is also used to estimate these weights, Trans-AW uses orthogonalization and cross-fitting to limit the effect of weight-estimation error. A final sparse adjustment accounts for differences between the weighted source regression and the target regression.
 
 ## How Trans-AW works
 
 The estimator has four steps:
 
-1. **Bilevel weight estimation.** Source weights are chosen to minimize the empirical squared-error loss on one target fold, with a penalty favoring a larger effective source sample size. For each candidate weight vector, a source-weighted lasso selects predictors, followed by post-lasso weighted least-squares refitting on those predictors.
-2. **Orthogonalization.** An orthogonal correction adjusts the source coefficient estimate for source-weight estimation error. Two-fold cross-fitting separates the target observations used to estimate the weights from those used to evaluate the score and Hessian.
+1. **Bilevel weight estimation.** Weights of sources are chosen to minimize the empirical squared-error loss on one target fold, with a penalty favoring a larger effective source sample size. For each candidate weight vector, a weighted lasso selects predictors, followed by post-lasso least squares on those predictors.
+2. **Orthogonalization.** An orthogonal correction adjusts the source coefficient estimate for error in estimating the weights of sources. Two-fold cross-fitting separates the target observations used to estimate the weights from those used to evaluate the score and Hessian.
 3. **Sparse target adjustment.** A lasso regression on the complementary target fold estimates the remaining source–target coefficient difference, allowing the target data to focus on this difference rather than estimating the full coefficient vector from scratch.
 4. **Final estimator.** The two target folds exchange roles, and the resulting coefficient estimates are averaged.
 
-The source weights are **nonnegative and sum to one**. They weight the average squared-error loss within each source dataset.
+The weights of sources are **nonnegative and sum to one**. They weight the average squared-error loss within each source dataset.
 
 The package accompanies *Adaptive Weighting of Sources in Transfer Learning for High-Dimensional Linear Regression*.
 
@@ -51,14 +51,14 @@ sources <- list(
 
 fit <- TransAW(y ~ . - 1, data = target, sources = sources, seed = 42)
 
-summary(fit)                            # Source weights and diagnostics
+summary(fit)                            # Weights of sources and diagnostics
 coef(fit)                               # Estimated target regression coefficients
 fit$fold_weights                        # Weights estimated on each target fold
 predict(fit, newdata = target[1:3, -1]) # Target predictions
-plot(fit)                               # Mean source weights
+plot(fit)                               # Mean weights of sources
 ```
 
-The estimated source weights describe how Trans-AW combines the two source datasets; the fitted regression coefficients are intended for prediction in the target population.
+The estimated weights of sources describe how Trans-AW combines the two source datasets; the fitted regression coefficients are intended for prediction in the target population.
 
 ## Input data
 
@@ -82,9 +82,9 @@ Named predictors are matched across datasets by column name; unnamed matrices mu
 
 ## Penalty selection
 
-Both the source lasso and sparse target adjustment select their regularization parameters by cross-validation (CV) using the one-standard-error rule (`lambda.1se`). This selects the largest regularization parameter whose mean CV error is within one estimated standard error of the minimum, with the standard error evaluated at the minimum-error choice. At each candidate source-weight vector, weighted CV reselects the source lasso regularization parameter. The CV folds stay fixed throughout the weight optimization. See the [glmnet documentation](https://glmnet.stanford.edu/articles/glmnet.html) for the one-standard-error rule.
+Both the source lasso and sparse target adjustment select their regularization parameters by cross-validation (CV) using the one-standard-error rule (`lambda.1se`). This selects the largest regularization parameter whose mean CV error is within one estimated standard error of the minimum, with the standard error evaluated at the minimum-error choice. At each candidate vector of weights, weighted CV reselects the source lasso regularization parameter. The CV folds stay fixed throughout the weight optimization. See the [glmnet documentation](https://glmnet.stanford.edu/articles/glmnet.html) for the one-standard-error rule.
 
-Cross-fitting uses two target folds to separate source-weight estimation from the orthogonal correction and sparse target adjustment. The `nfolds` argument controls regression CV, not the number of cross-fitting folds.
+Cross-fitting uses two target folds to separate estimation of the weights of sources from the orthogonal correction and sparse target adjustment. The `nfolds` argument controls regression CV, not the number of cross-fitting folds.
 
 The `multiplier` argument controls a separate penalty on the weights of sources. This penalty penalizes deviations from weights proportional to source sample sizes; its default multiplier is `0.01`.
 
@@ -97,10 +97,10 @@ The fitted object stores the final source lasso regularization parameter and sel
 | `coef(fit)` | Final target regression coefficients |
 | `predict(fit, newdata)` | Predicted responses for new observations |
 | `fit$weights` | Mean estimated weight for each source |
-| `fit$fold_weights` | Source weights from the two target folds used for weight estimation |
-| `summary(fit)` | Estimated source weights and numerical diagnostics |
+| `fit$fold_weights` | Weights of sources from the two target folds used for weight estimation |
+| `summary(fit)` | Estimated weights of sources and numerical diagnostics |
 | `fit$diagnostics` | Optimization status, effective source sample size, and orthogonalization diagnostics |
-| `plot(fit)` | Bar plot of mean source weights |
+| `plot(fit)` | Bar plot of mean weights of sources |
 
 The main options are `multiplier` (multiplier for the penalty on the weights of sources; default `0.01`), `seed`, and `nfolds` (lasso cross-validation folds). For sources sharing an identical design matrix in the same row order, `shared_design = TRUE` enables a specialized calculation. The `coordinates` and `fold_weights` arguments are intended for alternative orthogonalization calculations and reproducibility checks.
 

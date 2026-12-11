@@ -22,7 +22,7 @@ weight_derivatives <- function(gamma, stacked, n_source, X_score, y_score, suppo
   )
   S <- -2 * as.numeric(crossprod(D, target_score)) +
     cfg$lambda_gamma * penalty_gradient
-  # Form the curvature in source-weight coordinates to avoid a p by p matrix.
+  # Form the curvature in coordinates for the weights of sources to avoid a p by p matrix.
   H <- 2 * crossprod(X_score %*% D) / n_score
   d <- ncol(T_basis)
   for (r in seq_len(d)) {
@@ -52,7 +52,7 @@ stabilized_solve <- function(H, b, ridge = 1e-8, abs_floor = 1e-3) {
 orthogonal_source_lasso <- function(gamma, stacked, n_source,
                                     X_score, y_score, source_map, cfg) {
   m <- length(gamma)
-  # Estimate source weights by bilevel optimization. For the orthogonal
+  # Estimate weights of sources by bilevel optimization. For the orthogonal
   # correction, differentiate the post-lasso source estimator while holding
   # its selected predictors fixed. Evaluate the target score and Hessian on
   # the complementary target fold.

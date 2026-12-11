@@ -2,7 +2,7 @@
 
 This repository contains the R package and reproducibility materials for *Adaptive Weighting of Sources in Transfer Learning for High-Dimensional Linear Regression*, by Jilei Lin, Huixia Judy Wang, Mingrui Liu, and Wenyi Wang.
 
-Trans-AW estimates continuous weights for heterogeneous source datasets using target prediction loss. It uses a source-weighted lasso for variable selection, followed by post-lasso weighted least-squares refitting, a cross-fitted orthogonal correction, and a sparse target adjustment. The target data determine how much information to borrow from each source.
+Trans-AW estimates continuous weights for heterogeneous source datasets using target prediction loss. It uses a weighted lasso for variable selection, followed by post-lasso least squares, a cross-fitted orthogonal correction, and a sparse target adjustment. The target data determine how much information to borrow from each source.
 
 ## R package
 
@@ -12,7 +12,7 @@ remotes::install_github("jileil2/TransAW", subdir = "TransAW")
 library(TransAW)
 ```
 
-By default, the source lasso and sparse target adjustment use the one-standard-error rule (`lambda.1se`) to select their regularization parameters by cross-validation (CV). The source lasso regularization parameter is reselected at each candidate vector of source weights, using fixed CV folds throughout the optimization. See the [package README](TransAW/README.md) for an example and [function documentation](TransAW/man/TransAW.Rd) for the arguments and fitted results.
+By default, the source lasso and sparse target adjustment use the one-standard-error rule (`lambda.1se`) to select their regularization parameters by cross-validation (CV). The source lasso regularization parameter is reselected at each candidate vector of weights of sources, using fixed CV folds throughout the optimization. See the [package README](TransAW/README.md) for an example and [function documentation](TransAW/man/TransAW.Rd) for the arguments and fitted results.
 
 ## Reproduce the figures and tables
 
@@ -26,7 +26,7 @@ Run commands from the repository root. Scripts ending in `-from-rds.R` use saved
 | [Figure 4](figures/Main-Figure-4/) | Molecular environments for the three largest absolute Trans-AW coefficients |
 | [Table 1](tables/Main-Table-1/) | Effective source sample sizes by compatibility group |
 | [Table 2](tables/Main-Table-2/) | Mean test RMSE and Monte Carlo standard errors |
-| [Table 3](tables/Main-Table-3/) | Full-sample source weights |
+| [Table 3](tables/Main-Table-3/) | Full-sample weights of sources |
 | [Table 4](tables/Main-Table-4/) | Full-sample coefficients and molecular-environment coverage |
 | [Supplementary Figure S1](figures/Supplement-Figure-S1/) | Penalty sensitivity with 100 observations per source; updated results pending |
 | [Supplementary Figure S2](figures/Supplement-Figure-S2/) | Penalty sensitivity with 300 observations per source; updated results pending |
@@ -69,9 +69,9 @@ The kinase analysis uses 100 fixed 70:30 scaffold-based splits and the full hist
 
 The updated penalty-sensitivity analysis uses the same data, folds, and one-SE implementation over seven values of the multiplier for the penalty on the weights of sources. Its code is included; the new results will be added when the run is complete.
 
-## Source weights
+## Weights of sources
 
-Trans-AW averages its two fold-specific source-weight vectors. Trans-lasso combines candidate coefficient estimators by Q-aggregation. To summarize its source weights, we identify the candidate estimator with the largest effective aggregation weight in each internal sample split. Within that candidate, selected sources receive weights proportional to their sample sizes; the target-only candidate has an empty source subset and gives zero source weights. The two source-weight vectors are averaged without further normalization. This summary describes the dominant candidate in each split. RIW-TL source weights are obtained by summing observation-level importance weights within each source and normalizing the totals.
+Trans-AW averages the weights of sources across its two target folds. Trans-lasso combines candidate coefficient estimators by Q-aggregation. To summarize the weights of sources, we identify the candidate estimator with the largest effective aggregation weight in each internal sample split. Within that candidate, selected sources receive weights proportional to their sample sizes; the target-only candidate has an empty source subset and assigns zero weight to every source. The resulting two vectors are averaged without further normalization. This summary describes the dominant candidate in each split. For RIW-TL, the weights of sources are obtained by summing observation-level importance weights within each source and normalizing the totals.
 
 Trans-lasso's effective aggregation weights are the coefficients in the convex combination of candidate estimators that defines its final coefficient estimate. They are tracked through the authors' smoothed coefficient updates and differ from the aggregation weights returned at the last iteration. Candidate-level kinase diagnostics are included in `data/kinase-trans-lasso-diagnostics.rds`.
 

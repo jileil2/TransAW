@@ -13,7 +13,7 @@ The CSV and LaTeX table and saved R data are included here. The scripts write ne
 
 ## Kinase analysis
 
-The nine source assays measured the same compounds. Trans-AW uses their common design matrix to speed up estimation. Predictor scaling and target centering use only the target training set; each source response is centered separately. Trans-AW is estimated without an intercept on this centered scale. The benchmark methods retain their implementations' regression settings. Predictions are transformed back to percentage points of inhibition. The source weights are optimized directly on the simplex.
+The nine source assays measured the same compounds. Trans-AW uses their common design matrix to speed up estimation. Predictor scaling and target centering use only the target training set; each source response is centered separately. Trans-AW is estimated without an intercept on this centered scale. The benchmark methods retain their implementations' regression settings. Predictions are transformed back to percentage points of inhibition. The weights of sources are optimized directly on the simplex.
 
 Figure 2 and Table 2 share the same 100 scaffold splits. Tables 3 and 4 use the full sample. For example, run Table 2 from the measurements with the following command.
 

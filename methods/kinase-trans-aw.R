@@ -30,12 +30,12 @@ fit_kinase_trans_aw <- function(target, sources, seed = 20261118L) {
         gamma <- project_simplex(opt$par)
         return(list(gamma = gamma, objective = objective(gamma), status = opt$message))
       }
-      if (any(!is.finite(opt$par))) stop("Nonfinite source-weight solution.")
+      if (any(!is.finite(opt$par))) stop("The estimated weights of sources are not finite.")
       initial <- project_simplex(opt$par)
       control <- list(xtol_rel = if (attempt == 1L) 1e-8 else 1e-10,
                       maxeval = 10000L, tol_constraints_ineq = rep(1e-10, 2))
     }
-    stop("Source weights did not meet the simplex tolerance after numerical continuation.")
+    stop("Weights of sources did not meet the simplex tolerance after numerical continuation.")
   }
   local$local <- local
   local$attempts <- attempts

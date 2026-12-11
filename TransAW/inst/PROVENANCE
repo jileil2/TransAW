@@ -1,9 +1,8 @@
-TransAW implements two-fold cross-fitting with source weights on the probability simplex.
+TransAW implements two-fold cross-fitting with weights of sources on the probability simplex.
 Since version 0.4.0, the package uses one-standard-error selection for source and target lasso
 penalties. Weighted source cross-validation is repeated at each candidate
 weight vector, with fixed CV folds throughout the optimization.
 
 The simulations use centered log-weight coordinates for orthogonalization.
-The kinase analysis uses the shared-design calculation in source-weight
-coordinates. Both analyses use 0.01 as the default multiplier for the penalty on the weights of sources.
+The kinase analysis uses the shared-design calculation in coordinates for the weights of sources. Both analyses use 0.01 as the default multiplier for the penalty on the weights of sources.
 The repository includes the corresponding simulation and application scripts.

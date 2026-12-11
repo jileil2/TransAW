@@ -85,7 +85,7 @@ TransAW <- function(formula = NULL, data, sources, multiplier = 0.01,
                  source_lambda = vapply(fits, "[[", numeric(1), "source_lambda"),
                  source_support = lapply(fits, "[[", "source_support"),
                  initial_source_lambda = src$lambda_src,
-                 source_tuning = "lambda.1se at each source-weight evaluation",
+                 source_tuning = "lambda.1se at each evaluation of the weights of sources",
                  source_sizes = stats::setNames(sizes, source_names),
                  predictors = predictors, formula = formula),
             class = "TransAW")

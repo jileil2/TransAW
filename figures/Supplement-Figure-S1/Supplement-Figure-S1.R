@@ -1,4 +1,4 @@
-# Supplementary Figure S1. Source-weight penalty sensitivity at n_k = 100.
+# Supplementary Figure S1. Sensitivity to the penalty on the weights of sources at n_k = 100.
 source("figures/plot-device.R")
 source("figures/Supplement-Figure-S1/plot-sensitivity.R")
 source("figures/Supplement-Figure-S1/fit-sensitivity.R")

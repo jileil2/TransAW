@@ -27,7 +27,7 @@ print.TransAW <- function(x, ...) {
 
 print.summary.TransAW <- function(x, ...) {
   cat("Trans-AW fit with", x$n_target, "target observations and", x$nonzero,
-      "nonzero coefficients among", x$p, "predictors.\n\nSource weights\n")
+      "nonzero coefficients among", x$p, "predictors.\n\nWeights of sources\n")
   print(x$sources)
   cat("\nFold diagnostics\n")
   print(x$diagnostics[, c("lambda_gamma", "effective_source_n", "hessian_floor_active",
@@ -36,5 +36,5 @@ print.summary.TransAW <- function(x, ...) {
 }
 
 plot.TransAW <- function(x, y, ...) {
-  graphics::barplot(x$weights, ylab = "Mean source weight", ...)
+  graphics::barplot(x$weights, ylab = "Mean weights of sources", ...)
 }
