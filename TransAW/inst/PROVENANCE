@@ -1,6 +1,6 @@
 TransAW implements two-fold cross-fitting with weights of sources on the probability simplex.
-Since version 0.4.0, the package uses one-standard-error selection for source and target lasso
-penalties. Weighted source cross-validation is repeated at each candidate
+Since version 0.4.0, the package uses one-standard-error selection for the source lasso penalty and target adjustment
+penalty. Weighted source cross-validation is repeated at each candidate
 weight vector, with fixed CV folds throughout the optimization.
 
 The simulations use centered log-weight coordinates for orthogonalization.

@@ -2,18 +2,19 @@
 
 **TransAW** is an R package for **adaptive weighting of sources in high-dimensional linear regression**. It estimates a target regression coefficient vector using data from multiple source populations, which may differ from the target and from one another.
 
-Trans-AW estimates **continuous weights of sources using the empirical prediction loss in the target sample**. The weights balance agreement with the target against the precision gained from combining source data. Since the target sample is also used to estimate these weights, Trans-AW uses orthogonalization and cross-fitting to limit the effect of weight-estimation error. A final sparse adjustment accounts for differences between the weighted source regression and the target regression.
+Trans-AW estimates **continuous weights of sources by minimizing target prediction loss**. This accommodates source–target heterogeneity while borrowing information to estimate the target regression coefficient. An orthogonal correction based on Neyman orthogonality addresses estimation error in the weights, and a sparse target adjustment accounts for the remaining source–target coefficient difference.
 
 ## How Trans-AW works
 
-The estimator has four steps:
+The estimator has three steps:
 
-1. **Bilevel weight estimation.** Weights of sources are chosen to minimize the empirical squared-error loss on one target fold, with a penalty favoring a larger effective source sample size. For each candidate weight vector, a weighted lasso selects predictors, followed by post-lasso least squares on those predictors.
-2. **Orthogonalization.** An orthogonal correction adjusts the source coefficient estimate for error in estimating the weights of sources. Two-fold cross-fitting separates the target observations used to estimate the weights from those used to evaluate the score and Hessian.
-3. **Sparse target adjustment.** A lasso regression on the complementary target fold estimates the remaining source–target coefficient difference, allowing the target data to focus on this difference rather than estimating the full coefficient vector from scratch.
-4. **Final estimator.** The two target folds exchange roles, and the resulting coefficient estimates are averaged.
+1. **Bilevel estimation.** At the lower level, weighted lasso selects variables from the source datasets and post-lasso least squares estimates the regression coefficient on those variables. At the upper level, the weights are chosen to minimize penalized target prediction loss on a target learning fold.
+2. **Orthogonalization.** Using the weights estimated on one target fold, the method constructs an orthogonalized post-lasso coefficient with the target score and Hessian evaluated on the other fold. The score and Hessian are calculated from the penalized target prediction loss.
+3. **Sparse target adjustment.** A lasso regression of the target residuals on the predictors estimates the remaining source–target coefficient difference. This adjustment is added to the orthogonalized post-lasso coefficient.
 
-The weights of sources are **nonnegative and sum to one**. They weight the average squared-error loss within each source dataset.
+The method uses two-fold cross-fitting: the target folds exchange roles, and the two coefficient estimators are averaged after the sparse target adjustment.
+
+The weights of sources are **nonnegative and sum to one**, so they lie on the simplex. They weight the average squared-error loss within each source dataset.
 
 The package accompanies *Adaptive Weighting of Sources in Transfer Learning for High-Dimensional Linear Regression*.
 
@@ -80,15 +81,17 @@ fit <- TransAW(
 
 Named predictors are matched across datasets by column name; unnamed matrices must use the same column order. Predictors should have consistent definitions and scales across populations. **The package does not automatically standardize predictors.** It requires at least 12 target observations, two predictors, and six observations across the sources; all predictors and responses must be finite numeric values.
 
-## Penalty selection
+## Optimization and tuning parameter selection
 
-Both the source lasso and sparse target adjustment select their regularization parameters by cross-validation (CV) using the one-standard-error rule (`lambda.1se`). This selects the largest regularization parameter whose mean CV error is within one estimated standard error of the minimum, with the standard error evaluated at the minimum-error choice. At each candidate vector of weights, weighted CV reselects the source lasso regularization parameter. The CV folds stay fixed throughout the weight optimization. See the [glmnet documentation](https://glmnet.stanford.edu/articles/glmnet.html) for the one-standard-error rule.
+The source lasso penalty and target adjustment penalty are selected by cross-validation (CV) using the one-standard-error rule (`lambda.1se`). This selects the largest regularization parameter whose mean CV error is within one estimated standard error of the minimum, with the standard error evaluated at the minimum-error choice. At each candidate vector of weights, weighted CV reselects the source lasso penalty. The CV folds stay fixed throughout the bilevel optimization. See the [glmnet documentation](https://glmnet.stanford.edu/articles/glmnet.html) for the one-standard-error rule.
 
 Cross-fitting uses two target folds to separate estimation of the weights of sources from the orthogonal correction and sparse target adjustment. The `nfolds` argument controls regression CV, not the number of cross-fitting folds.
 
-The `multiplier` argument controls a separate penalty on the weights of sources. This penalty penalizes deviations from weights proportional to source sample sizes; its default multiplier is `0.01`.
+The `multiplier` argument is the penalty multiplier `c_gamma` for the penalty on the weights of sources. Within each target learning fold, the multiplier is scaled by the empirical variance of the target response to obtain the penalty coefficient `lambda_gamma`. The default multiplier is `0.01`.
 
-The fitted object stores the final source lasso regularization parameter and selected predictor indices for each target fold in `source_lambda` and `source_support`.
+This penalty favors a larger effective source sample size, defined as `1 / sum(gamma^2 / n_source)`, where `gamma` contains the weights of sources and `n_source` their sample sizes.
+
+The fitted object stores the final source lasso penalty and indices of the variables selected by weighted lasso for each target fold in `source_lambda` and `source_support`.
 
 ## Fitted results
 
@@ -97,12 +100,12 @@ The fitted object stores the final source lasso regularization parameter and sel
 | `coef(fit)` | Final target regression coefficients |
 | `predict(fit, newdata)` | Predicted responses for new observations |
 | `fit$weights` | Mean estimated weight for each source |
-| `fit$fold_weights` | Weights of sources from the two target folds used for weight estimation |
+| `fit$fold_weights` | Weights of sources estimated on the two target learning folds |
 | `summary(fit)` | Estimated weights of sources and numerical diagnostics |
 | `fit$diagnostics` | Optimization status, effective source sample size, and orthogonalization diagnostics |
 | `plot(fit)` | Bar plot of mean weights of sources |
 
-The main options are `multiplier` (multiplier for the penalty on the weights of sources; default `0.01`), `seed`, and `nfolds` (lasso cross-validation folds). For sources sharing an identical design matrix in the same row order, `shared_design = TRUE` enables a specialized calculation. The `coordinates` and `fold_weights` arguments are intended for alternative orthogonalization calculations and reproducibility checks.
+The main options are `multiplier` (multiplier for the penalty on the weights of sources; default `0.01`), `seed`, and `nfolds` (lasso cross-validation folds). For sources sharing an identical design matrix in the same row order, `shared_design = TRUE` enables a more efficient calculation of post-lasso least squares. The `coordinates` and `fold_weights` arguments are intended for alternative orthogonalization calculations and reproducibility checks.
 
 For complete argument definitions and further examples, run:
 

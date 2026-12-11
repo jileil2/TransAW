@@ -1,10 +1,10 @@
 # Figure 1
 
-Mean squared coefficient error and empirical relative efficiency over 200 Monte Carlo replications. Squared coefficient error is the squared Euclidean estimation error, `sum((beta_hat - beta_target)^2)`. Source sample sizes are 100 and 300; the number of sources is 5, 10, 15, or 20. The target has 150 observations, 500 predictors, and 16 nonzero coefficients of 0.3.
+Mean squared coefficient error and relative efficiency over 200 Monte Carlo replications. Squared coefficient error is the squared Euclidean estimation error, `sum((beta_hat - beta_target)^2)`. Source sample sizes are 100 and 300; the number of sources is 5, 10, 15, or 20. The target has 150 observations, 500 predictors, and 16 nonzero coefficients of 0.3.
 
-The compatible, mildly compatible, and non-compatible source groups have Euclidean distances between source and target coefficient vectors of `0.1 * r_n`, `2 * sqrt(r_n)`, and `4`, where `r_n = sqrt(16 * log(500) / 150)`. Their proportions are 2:2:1. Each source coefficient perturbation direction has six nonzero coordinates and remains fixed across replications. Source panels for different values of `m` are not nested.
+The compatible, mildly compatible, and non-compatible source groups have Euclidean distances between source and target coefficient vectors of `0.1 * r_n`, `2 * sqrt(r_n)`, and `4`, where `r_n = sqrt(16 * log(500) / 150)`. Their proportions are 2:2:1. Each source coefficient perturbation direction has six nonzero coordinates and remains fixed across replications. The sets of source datasets for different values of `m` are not nested.
 
-`Main-Figure-1.rds` contains all 6,400 squared coefficient errors. Empirical relative efficiency is the ratio of mean squared coefficient errors, with target-only lasso in the numerator. Its pointwise 95% Monte Carlo intervals use the paired delta method on the log-ratio scale.
+`Main-Figure-1.rds` contains all 6,400 squared coefficient errors. Relative efficiency is the ratio of mean squared coefficient errors, with target-only lasso in the numerator. Its pointwise 95% Monte Carlo intervals use the paired delta method on the log-ratio scale.
 
 From the repository root:
 

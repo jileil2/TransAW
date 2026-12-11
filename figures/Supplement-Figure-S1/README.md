@@ -10,6 +10,6 @@ To run the analysis from the repository root:
 Rscript figures/Supplement-Figure-S1/Supplement-Figure-S1.R
 ```
 
-Each fit uses the same data and target folds as its corresponding main-simulation fit. The shared cache reuses target-only lasso and the default `0.01` Trans-AW fit when available. The plot shows mean squared coefficient error with pointwise 95% Monte Carlo intervals, using error bars for Trans-AW and a shaded band for target-only lasso.
+Each fit uses the same simulated data and target learning folds as the corresponding fit in the main simulation study. The shared cache reuses target-only lasso and the default `0.01` Trans-AW fit when available. The plot shows mean squared coefficient error with pointwise 95% Monte Carlo intervals, using error bars for Trans-AW and a shaded band for target-only lasso.
 
 After the current saved results are available, `Supplement-Figure-S1-from-rds.R` will redraw the figure without refitting.

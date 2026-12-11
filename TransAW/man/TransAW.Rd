@@ -31,15 +31,17 @@ Source names label fitted weights. Supply at least one observation per source an
 at least six source observations in total. Use the same predictors and units in each dataset.
 Named predictors are aligned by name. Unnamed matrices are aligned by position.}
 \item{multiplier}{Nonnegative multiplier for the penalty on the weights of sources.
-This is separate from the lasso regularization parameters selected by
-cross-validation. The default is 0.01. Zero removes the penalty on weights of sources.}
+This is \eqn{c_\gamma} in the manuscript. Multiplying it by the empirical
+variance of the target response on the target learning fold gives the
+penalty coefficient \eqn{\lambda_\gamma}. It is separate from the source lasso
+penalty and target adjustment penalty selected by cross-validation. The default is 0.01. Zero removes the penalty on weights of sources.}
 \item{seed}{Nonnegative integer controlling the two-fold target split for cross-fitting and the regression CV folds.
 The fit preserves the caller's random-number state.}
 \item{coordinates}{Coordinates for the orthogonal correction. The kinase
 analysis uses analytic derivatives in the weights of sources (the default).
 The simulation uses finite differences in centered log-weight coordinates.
 Numerical Hessian stabilization is applied in the chosen coordinates.}
-\item{fold_weights}{Optional matrix for replaying a previous weight search.
+\item{fold_weights}{Optional matrix for recomputing the estimator at previously estimated weights.
 Use the original data, row order and seed. Rows must be named A_to_B and B_to_A
 and columns must match the source names. Each row sums to one. The method
 recomputes the source regression, orthogonal correction and target adjustment
@@ -60,21 +62,24 @@ For a formula fit, data frames may contain additional columns.}
 \details{
 The estimator uses squared-error loss for linear regression without an
 intercept or automatic predictor standardization. For each candidate vector of weights, weighted cross-validation selects the source lasso
-regularization parameter using the one-standard-error rule (\code{lambda.1se}).
-The source CV folds remain fixed throughout the weight search. The resulting
+penalty using the one-standard-error rule (\code{lambda.1se}).
+The source CV folds remain fixed throughout the bilevel optimization. The resulting
 lasso selects the predictors used in the post-lasso least-squares estimator,
 with a small ridge term for numerical stability. Starting at
 weights proportional to source sizes, COBYLA searches the simplex using one
 target fold's mean squared prediction error plus a weighted squared deviation
 from the sample-size-proportional weights. The penalty coefficient is the multiplier times
-the weight-estimation fold's response variance (mean squared deviation from its mean,
+the target learning fold's response variance (mean squared deviation from its mean,
 floored at \code{1e-10}). Each observation in source k receives its source's
 weight divided by its sample size, with a small numerical weight floor in the
 lasso solver.
 
-The complementary target fold supplies the orthogonal correction for estimation of the weights of sources
-and a sparse target adjustment estimated by lasso regression of the target
-residuals on the predictors, with its regularization parameter also selected
+The orthogonal correction is based on Neyman orthogonality. The target
+score and Hessian of the penalized target prediction loss are evaluated on
+the complementary target fold to construct the orthogonalized post-lasso
+coefficient. A sparse target adjustment estimates the remaining
+source--target coefficient difference by lasso regression of the target
+residuals on the predictors. The target adjustment penalty is also selected
 using \code{lambda.1se}. The one-standard-error rule selects the largest
 regularization parameter whose mean CV error is no more than one estimated
 standard error above the minimum; the standard error is evaluated at the
@@ -83,6 +88,10 @@ two folds and averages the final coefficient vectors. A single source has unit
 weight. All design columns should be on scientifically appropriate common
 scales. Regression cross-validation requires usable predictor and response variation
 in its training subsets.
+
+For weights \eqn{\gamma_k} and source sample sizes \eqn{n_k}, the effective
+source sample size is \eqn{\{\sum_k \gamma_k^2/n_k\}^{-1}}. The penalty on
+the weights of sources favors a larger effective source sample size.
 }
 \value{
 \code{TransAW()} returns an object of class \code{TransAW} with components
@@ -92,12 +101,13 @@ direction's weights. Row A_to_B learns weights on fold A and adjusts on B.}
 \item{diagnostics}{One row per direction with fold sizes, penalized objective,
 optimizer status, effective source sample size, score norm and Hessian diagnostics.}
 \item{folds}{Target row indices for each half.}
-\item{source_lambda}{Named vector of source lasso regularization parameters selected at the
+\item{source_lambda}{Named vector of source lasso penalties selected at the
 final weights in directions A_to_B and B_to_A.}
-\item{source_support}{Indices of predictors selected by the source lasso in each direction.}
-\item{initial_source_lambda}{Source lasso regularization parameter selected at
+\item{source_support}{Indices of the variables selected by weighted lasso in each direction
+(the selected support).}
+\item{initial_source_lambda}{Source lasso penalty selected at
 initial weights proportional to source sample sizes.}
-\item{source_tuning}{Source lasso regularization-parameter selection rule.}
+\item{source_tuning}{Source lasso penalty selection rule.}
 \item{multiplier}{Multiplier for the penalty on the weights of sources.}
 \item{source_sizes, predictors, formula, call}{Source sample sizes, target
 predictor names (or NULL), supplied formula and matched call.}

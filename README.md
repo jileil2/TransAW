@@ -2,7 +2,7 @@
 
 This repository contains the R package and reproducibility materials for *Adaptive Weighting of Sources in Transfer Learning for High-Dimensional Linear Regression*, by Jilei Lin, Huixia Judy Wang, Mingrui Liu, and Wenyi Wang.
 
-Trans-AW estimates continuous weights for heterogeneous source datasets using target prediction loss. It uses a weighted lasso for variable selection, followed by post-lasso least squares, a cross-fitted orthogonal correction, and a sparse target adjustment. The target data determine how much information to borrow from each source.
+Trans-AW estimates continuous weights for heterogeneous source datasets using target prediction loss. Bilevel estimation combines weighted lasso and post-lasso least squares with the minimization of penalized target prediction loss. Two-fold cross-fitting, an orthogonal correction based on Neyman orthogonality, and a sparse target adjustment account for estimation error in the weights and the remaining source–target coefficient difference. The target data determine how much information to borrow from each source.
 
 ## R package
 
@@ -12,7 +12,7 @@ remotes::install_github("jileil2/TransAW", subdir = "TransAW")
 library(TransAW)
 ```
 
-By default, the source lasso and sparse target adjustment use the one-standard-error rule (`lambda.1se`) to select their regularization parameters by cross-validation (CV). The source lasso regularization parameter is reselected at each candidate vector of weights of sources, using fixed CV folds throughout the optimization. See the [package README](TransAW/README.md) for an example and [function documentation](TransAW/man/TransAW.Rd) for the arguments and fitted results.
+By default, the source lasso penalty and target adjustment penalty are selected by cross-validation (CV) using the one-standard-error rule (`lambda.1se`). The source lasso penalty is reselected at each candidate vector of weights of sources, using fixed CV folds throughout the bilevel optimization. See the [package README](TransAW/README.md) for an example and [function documentation](TransAW/man/TransAW.Rd) for the arguments and fitted results.
 
 ## Reproduce the figures and tables
 
@@ -61,13 +61,13 @@ R CMD INSTALL TransAW
 
 The analysis scripts save individual fits and resume from those files. The [simulation instructions](figures/Main-Figure-1/README.md) and [kinase instructions](tables/Main-Table-2/README.md) describe full runs and smaller subsets.
 
-In these analyses, all cross-validated regression regularization parameters use the one-standard-error rule. Trans-lasso uses the authors' implementation and regularization grid, with one-SE selection of the common regularization constant used in pooled estimation and target bias correction ([Li et al., 2022](https://doi.org/10.1111/rssb.12479)). Residual importance weighted transfer learning (RIW-TL) uses one-SE selection for its preliminary source lasso and target smoothly clipped absolute deviation (SCAD) regressions; its observation-filtering thresholds still minimize CV error, and its final formula-based regularization parameter is unchanged ([Zhao et al., 2026](https://doi.org/10.1080/01621459.2026.2623997)). The authors' source files are downloaded at fixed revisions and cached in `results/reference/`.
+In these analyses, all cross-validated regression regularization parameters use the one-standard-error rule. Trans-lasso uses the authors' implementation and regularization grid, with one-SE selection of the common penalty constant used in pooled estimation and sparse target adjustment ([Li et al., 2022](https://doi.org/10.1111/rssb.12479)). Residual importance weighted transfer learning (RIW-TL) uses one-SE selection for its preliminary source lasso and target smoothly clipped absolute deviation (SCAD) regressions; its observation-filtering thresholds still minimize CV error, and its final formula-based regularization parameter is unchanged ([Zhao et al., 2026](https://doi.org/10.1080/01621459.2026.2623997)). The authors' source files are downloaded at fixed revisions and cached in `results/reference/`.
 
-The simulation uses `c1 = 0.1`, `c2 = 2`, and `c3 = 4`, with Euclidean distances between source and target coefficient vectors of `c1 * r_n`, `c2 * sqrt(r_n)`, and `c3`, respectively, where `r_n = sqrt(16 * log(500) / 150)`. It includes 200 replications for each combination of 5, 10, 15, or 20 sources and 100 or 300 observations per source. Figure 1 reports squared coefficient error, `sum((beta_hat - beta_target)^2)`, and empirical relative efficiency, defined as target-only lasso's mean squared coefficient error divided by that of each method. The first ten replications informed the choice of `c2`; the saved records also allow summaries of replications 11–200.
+The simulation uses `c1 = 0.1`, `c2 = 2`, and `c3 = 4`, with Euclidean distances between source and target coefficient vectors of `c1 * r_n`, `c2 * sqrt(r_n)`, and `c3`, respectively, where `r_n = sqrt(16 * log(500) / 150)`. It includes 200 replications for each combination of 5, 10, 15, or 20 sources and 100 or 300 observations per source. Figure 1 reports squared coefficient error, `sum((beta_hat - beta_target)^2)`, and relative efficiency, defined as target-only lasso's mean squared coefficient error divided by that of each method. The first ten replications informed the choice of `c2`; the saved records also allow summaries of replications 11–200.
 
 The kinase analysis uses 100 fixed 70:30 scaffold-based splits and the full historical source assays. Inner CV for regression tuning uses observation-level folds within each implementation. The saved results contain 100 successful predictions for Trans-AW, Trans-lasso, and target-only lasso, and 86 for RIW-TL. Failed RIW-TL predictions remain missing. The application optimizer continues infeasible solutions with tighter numerical tolerances while retaining the same data, folds, and objective.
 
-The updated penalty-sensitivity analysis uses the same data, folds, and one-SE implementation over seven values of the multiplier for the penalty on the weights of sources. Its code is included; the new results will be added when the run is complete.
+The updated sensitivity analysis varies the penalty multiplier over seven values while holding the simulated data, target learning folds, and one-standard-error tuning rule fixed. Its code is included; the new results will be added when the run is complete.
 
 ## Weights of sources
 

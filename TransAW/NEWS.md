@@ -1,3 +1,9 @@
+# TransAW 0.4.3
+
+- Align the descriptions of bilevel estimation, Neyman orthogonality, the target learning folds, and the sparse target adjustment with the manuscript.
+- Use the manuscript's names for the source lasso penalty, target adjustment penalty, and penalty multiplier.
+- Clarify the effective source sample size and prediction-evaluation terminology without changing the estimator.
+
 # TransAW 0.4.2
 
 - Align documentation with the manuscript: weights of sources and post-lasso least squares.
