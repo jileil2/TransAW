@@ -1,10 +1,9 @@
-The numerical method is the production, full-simplex, two-fold estimator
-in the BLISS research scripts Trans-AW-highdim-sim.R and
-trans_aw_weight_penalty.R, as described in report_5.tex.
-The package uses the simulation report's fixed multiplier of 0.01 by default.
-Input handling, model summaries and predictions are package interfaces.
-Only observed target and source data enter the fit.
-The Biometrika simulation uses finite differences in centered log weights
-as recorded in the numerical appendix of report_5.tex. The kinase analysis
-uses the common-design source fit and analytic weight derivatives in the
-nine-screen application. Figures and tables use the archived study fits.
+TransAW implements the full-simplex, two-fold adaptive weighting estimator.
+Version 0.4.0 uses one-standard-error selection for source and target lasso
+penalties. Weighted source cross-validation is repeated at each candidate
+weight vector, with fixed CV folds throughout the optimization.
+
+The simulations use centered log-weight coordinates for orthogonalization.
+The kinase analysis uses the shared-design calculation in source-weight
+coordinates. Both analyses use a default weight-penalty multiplier of 0.01.
+The repository includes the corresponding simulation and application scripts.

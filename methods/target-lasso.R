@@ -9,5 +9,5 @@ lasso_cv <- function(x, y, seed) {
   nfolds <- min(5L, max(3L, floor(nrow(x) / 10)))
   fold <- sample(rep(seq_len(nfolds), length.out = nrow(x)))
   fit <- glmnet::cv.glmnet(x, y, foldid = fold, standardize = FALSE, intercept = FALSE)
-  as.numeric(coef(fit, s = "lambda.min"))[-1L]
+  as.numeric(coef(fit, s = "lambda.1se"))[-1L]
 }

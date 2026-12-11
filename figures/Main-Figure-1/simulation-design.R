@@ -7,19 +7,6 @@ group_labels <- function(m) {
   )
 }
 
-group_q <- function(groups) {
-  out <- rep(1, length(groups))
-  for (g in c("mildly compatible", "non-compatible")) {
-    idx <- which(groups == g)
-    if (length(idx) == 1L) {
-      out[idx] <- 1
-    } else if (length(idx) > 1L) {
-      out[idx] <- seq(0.75, 1.25, length.out = length(idx))
-    }
-  }
-  out
-}
-
 fixed_sparse_directions <- function(m, p, h_delta, seed) {
   old_seed_exists <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
   old_seed <- if (old_seed_exists) get(".Random.seed", envir = .GlobalEnv) else NULL
@@ -46,34 +33,34 @@ make_beta0 <- function(p, s0) {
   beta0
 }
 
-make_source_betas <- function(beta0, groups, U, h, cfg) {
-  base <- sqrt(cfg$s0 * log(cfg$p) / cfg$n0)
-  q <- group_q(groups)
-  a <- numeric(length(groups))
-  a[groups == "compatible"] <- 0.1 * base
-  a[groups == "mildly compatible"] <- 0.2 * h * q[groups == "mildly compatible"] * base
-  a[groups == "non-compatible"] <- 0.5 * h * q[groups == "non-compatible"] * base
-  betas <- t(vapply(seq_along(groups), function(k) beta0 + a[k] * U[k, ], numeric(cfg$p)))
-  list(betas = betas, a = a, q = q)
+# The same data and sparse source directions are reused across methods.
+simulation_settings <- function(n) {
+  list(seed = 20261209L, p = 500L, n0 = 150L, s0 = 16L, n_k = n,
+       c1 = .1, c2 = 2, c3 = 4)
 }
 
-generate_data <- function(rep_id, m, h, cfg, U_fixed) {
-  set.seed(cfg$seed + 100000L * rep_id + 1000L * m + as.integer(10 * h))
+generate_simulation_data <- function(rep, m, settings) {
+  p <- settings$p
+  n0 <- settings$n0
+  n <- settings$n_k
+  rn <- sqrt(settings$s0 * log(p) / n0)
   groups <- group_labels(m)
-  beta0 <- make_beta0(cfg$p, cfg$s0)
-  source_info <- make_source_betas(beta0, groups, U_fixed, h, cfg)
-  X0 <- matrix(rnorm(cfg$n0 * cfg$p), nrow = cfg$n0, ncol = cfg$p)
-  y0 <- as.numeric(X0 %*% beta0 + rnorm(cfg$n0))
-  X_sources <- vector("list", m)
-  y_sources <- vector("list", m)
+  distances <- c(compatible = settings$c1 * rn,
+                 "mildly compatible" = settings$c2 * sqrt(rn),
+                 "non-compatible" = settings$c3)
+  directions <- fixed_sparse_directions(m, p, 6L, settings$seed)
+  beta0 <- make_beta0(p, settings$s0)
+  a <- unname(distances[groups])
+  source_betas <- sweep(directions * a, 2, beta0, "+")
+
+  set.seed(settings$seed + 100000L * rep + 1000L * m)
+  X0 <- matrix(rnorm(n0 * p), n0, p)
+  y0 <- drop(X0 %*% beta0) + rnorm(n0)
+  X_sources <- y_sources <- vector("list", m)
   for (k in seq_len(m)) {
-    X_sources[[k]] <- matrix(rnorm(cfg$n_k * cfg$p), nrow = cfg$n_k, ncol = cfg$p)
-    y_sources[[k]] <- as.numeric(X_sources[[k]] %*% source_info$betas[k, ] + rnorm(cfg$n_k))
+    X_sources[[k]] <- matrix(rnorm(n * p), n, p)
+    y_sources[[k]] <- drop(X_sources[[k]] %*% source_betas[k, ]) + rnorm(n)
   }
-  list(
-    X0 = X0, y0 = y0,
-    X_sources = X_sources, y_sources = y_sources,
-    beta0 = beta0,
-    groups = groups
-  )
+  list(X0 = X0, y0 = y0, X_sources = X_sources, y_sources = y_sources,
+       beta0 = beta0, groups = groups, a = a, rn = rn)
 }

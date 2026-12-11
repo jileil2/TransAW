@@ -1,6 +1,6 @@
 # Table 4. Fingerprint coefficients and environment coverage
 
-The table contains full-sample Trans-AW and target-only LASSO coefficients for bits 204, 19, and 64. Coverage is the number of bit-positive compounds containing the highlighted molecular environment divided by the number of bit-positive compounds.
+The table reports the three largest absolute Trans-AW coefficients from the saved one-SE full-sample analysis: bit 204 (14.39), bit 242 (9.08), and bit 215 (8.35). Coverage is the number of bit-positive compounds containing the highlighted molecular environment divided by the number of bit-positive compounds.
 
 Run from the repository root:
 

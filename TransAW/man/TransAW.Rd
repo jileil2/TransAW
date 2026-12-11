@@ -57,9 +57,10 @@ For a formula fit, data frames may contain additional columns.}
 }
 \details{
 The estimator fits Gaussian linear models through the origin without automatic
-predictor standardization. Cross-validation at pooled weights selects a common
-source Lasso penalty. Each candidate source allocation determines a weighted
-Lasso support and a weighted least-squares refit on that support. Starting at
+predictor standardization. At each candidate source allocation, weighted
+cross-validation selects the source Lasso penalty using \code{lambda.1se}.
+The source CV folds remain fixed throughout the weight search. The resulting
+Lasso support determines a weighted least-squares refit. Starting at
 weights proportional to source sizes, COBYLA searches the simplex using one
 target fold's mean squared prediction error plus a weighted squared deviation
 from the starting allocation. The penalty coefficient is the multiplier times
@@ -69,7 +70,8 @@ weight divided by its sample size, with a small numerical weight floor in the
 Lasso solver.
 
 The opposite fold supplies the orthogonal correction for source-weight estimation
-and the sparse Lasso adjustment to the target residuals. The method swaps the
+and the sparse Lasso adjustment to the target residuals, also selected using
+\code{lambda.1se}. The method swaps the
 two folds and averages the final coefficient vectors. A single source has unit
 weight. All design columns should be on scientifically appropriate common
 scales. Lasso cross-validation requires usable predictor and response variation
@@ -83,7 +85,13 @@ direction's weights. Row A_to_B learns weights on fold A and adjusts on B.}
 \item{diagnostics}{One row per direction with fold sizes, penalized objective,
 optimizer status, effective source sample size, score norm and Hessian diagnostics.}
 \item{folds}{Target row indices for each half.}
-\item{source_lambda, multiplier}{Pooled-source Lasso penalty and weight-penalty multiplier.}
+\item{source_lambda}{Named vector of source Lasso penalties selected at the
+final weights in directions A_to_B and B_to_A.}
+\item{source_support}{Selected source predictors in each direction.}
+\item{initial_source_lambda}{Source Lasso penalty selected at the initial
+allocation proportional to source sample sizes.}
+\item{source_tuning}{Source penalty selection rule.}
+\item{multiplier}{Weight-penalty multiplier.}
 \item{source_sizes, predictors, formula, call}{Source sample sizes, target
 predictor names (or NULL), supplied formula and matched call.}
 \code{coef} returns the coefficient vector. \code{predict} returns one numeric

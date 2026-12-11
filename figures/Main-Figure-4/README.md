@@ -1,6 +1,6 @@
 # Figure 4. Representative molecular environments
 
-The panels show the substituted imidazole environment in SB-221466 (bit 204), the pyridine-ring segment in SB-751148 (bit 19), and an aromatic-carbon environment in CHEMBL69757 (bit 64).
+The panels show representative environments for bits 204, 242, and 215, the three bits with the largest absolute Trans-AW coefficients in the saved one-SE full-sample analysis. The examples are the substituted imidazole junction in SB-221466, the trifluoromethylphenyl environment in SB-253226, and the aryl--heteroaryl junction in SB-239272. Their highlighted environments occur in 26/34, 21/27, and 53/66 bit-positive compounds, respectively.
 
 Run from the repository root:
 

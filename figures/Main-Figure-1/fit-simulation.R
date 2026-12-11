@@ -1,82 +1,71 @@
 library(TransAW)
 source("figures/Main-Figure-1/simulation-design.R")
 source("methods/target-lasso.R")
+source("methods/trans-lasso.R")
 source("methods/riw-tl.R")
-source("figures/Main-Figure-1/simulation-trans-lasso.R")
 
-fit_replication <- function(n, m, h, i, settings, directions, fold_weights = NULL) {
-  dat <- generate_data(i, m, h, settings, directions)
-  seed <- settings$seed + 1000L * i + 10000000L * m + 10000L * h
-  target <- list(x = dat$X0, y = dat$y0)
-  sources <- Map(function(x, y) list(x = x, y = y), dat$X_sources, dat$y_sources)
-  aw <- TransAW(data = target, sources = sources, seed = seed + 1L,
-                coordinates = "log_weights", fold_weights = fold_weights)
-  target_beta <- lasso_cv(dat$X0, dat$y0, seed + 2L)
-  tl <- fit_trans_lasso_reference(dat, seed + 3L)
-  riw <- riw_fit(dat, seed + 4L)
-  coefficients <- list("Trans-AW" = coef(aw), "Target LASSO" = target_beta,
-                       "Trans-LASSO" = tl$beta, "RIW-TL" = riw$beta)
-  error <- vapply(coefficients, function(b) sum((b - dat$beta0)^2), numeric(1))
-  errors <- data.frame(n = n, rep = i, m = m, h = h, method = names(error), coef_error = unname(error))
-  mass <- list("Trans-AW" = aw$weights, "Trans-LASSO" = tl$mass, "RIW-TL" = riw$mass)
-  weights <- do.call(rbind, lapply(names(mass), function(method) {
-    data.frame(rep = i, m = m, h = h, method = method, source = seq_len(m),
-               group = dat$groups, mass = unname(mass[[method]]))
-  }))
-  list(errors = errors, weights = weights)
+# One file per method and replication lets a long run resume without refitting.
+simulation_fit <- function(n, m, rep, method, multiplier = .01) {
+  settings <- simulation_settings(n)
+  folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "simulation-one-se")
+  dir.create(folder, recursive = TRUE, showWarnings = FALSE)
+  suffix <- if (method == "Trans-AW") paste0("-c", format(multiplier, scientific = FALSE, trim = TRUE)) else ""
+  path <- file.path(folder, sprintf("n%d-m%02d-rep%03d-%s%s.rds", n, m, rep, method, suffix))
+  if (file.exists(path)) return(readRDS(path))
+
+  dat <- generate_simulation_data(rep, m, settings)
+  seed <- settings$seed + 1000L * rep + 10000000L * m
+  record <- tryCatch({
+    fit <- switch(method,
+      "Trans-AW" = TransAW(data = list(x = dat$X0, y = dat$y0),
+        sources = Map(function(x, y) list(x = x, y = y), dat$X_sources, dat$y_sources),
+        multiplier = multiplier, seed = seed + 1L, coordinates = "log_weights"),
+      "Target-lasso" = list(beta = lasso_cv(dat$X0, dat$y0, seed + 2L)),
+      "Trans-lasso" = fit_trans_lasso_reference(dat, seed + 3L),
+      "RIW-TL" = riw_fit(dat, seed + 4L),
+      stop("Unknown method: ", method))
+    beta <- if (method == "Trans-AW") coef(fit) else fit$beta
+    stopifnot(length(beta) == settings$p, all(is.finite(beta)))
+    list(status = "complete", fit = fit, error = sum((beta - dat$beta0)^2),
+         mass = if (method == "Trans-AW") fit$weights else fit$mass)
+  }, error = function(e) list(status = "failed", message = conditionMessage(e)))
+  record$settings <- settings
+  record$n <- n
+  record$m <- m
+  record$rep <- rep
+  record$method <- method
+  record$multiplier <- multiplier
+  record$groups <- dat$groups
+  record$seed <- seed
+  temporary <- tempfile(tmpdir = folder)
+  saveRDS(record, temporary)
+  if (!file.rename(temporary, path)) stop("Could not save ", path)
+  record
 }
 
-replication_weights <- function(weights, i, m) {
-  rows <- weights[weights$rep == i, ]
-  rows <- rows[order(rows$direction, rows$source), ]
-  directions <- c("A_to_B", "B_to_A")
-  stopifnot(identical(rows$source, rep(seq_len(m), 2)),
-            identical(rows$direction, rep(directions, each = m)))
-  matrix(rows$weight, 2, m, byrow = TRUE,
-         dimnames = list(directions, paste("Source", seq_len(m))))
-}
-
-# Figure 1 and Table 1 share the simulations with 100 observations per source.
-# Save each completed fit for reuse and resume interrupted runs.
-simulation_fits <- function(n, component, sources = c(5, 10, 15, 20),
-                            heterogeneity = c(2, 4, 6), replications = 1:200,
-                            use_manuscript_weights = FALSE) {
+simulation_fits <- function(n, component, sources = c(5, 10, 15, 20), replications = 1:200) {
   component <- match.arg(component, c("errors", "weights"))
-  stopifnot(length(n) == 1L, n %in% c(100, 300), length(sources) > 0L,
-            all(sources %in% c(5, 10, 15, 20)), !anyDuplicated(sources),
-            length(heterogeneity) > 0L, all(heterogeneity %in% c(2, 4, 6)),
-            !anyDuplicated(heterogeneity), length(replications) > 0L,
-            all(replications %in% 1:200), !anyDuplicated(replications))
-  settings <- list(seed = 20260716L, p = 500L, s0 = 16L, n0 = 150L, n_k = n)
-  if (use_manuscript_weights) {
-    weights <- readRDS("figures/Main-Figure-1/manuscript-fold-weights.rds")
-    folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "simulation-fits-at-manuscript-weights")
-    dir.create(folder, recursive = TRUE, showWarnings = FALSE)
-  } else {
-    folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "simulation-fits")
-    dir.create(folder, recursive = TRUE, showWarnings = FALSE)
-  }
-  records <- list()
+  methods <- c("Trans-AW", "Target-lasso", "Trans-lasso", "RIW-TL")
+  rows <- list()
   for (m in sources) {
-    directions <- fixed_sparse_directions(m, settings$p, 6L, settings$seed)
-    for (h in heterogeneity) {
-      if (use_manuscript_weights) {
-        setting <- weights[weights$n == n & weights$m == m & weights$h == h, ]
-      }
-      for (i in replications) {
-        path <- file.path(folder, sprintf("n%d-m%d-h%d-rep%03d.rds", n, m, h, i))
-        if (file.exists(path)) {
-          fit <- readRDS(path)
-        } else {
-          fold_weights <- if (use_manuscript_weights) replication_weights(setting, i, m)
-          fit <- fit_replication(n, m, h, i, settings, directions, fold_weights)
-          temporary <- tempfile(tmpdir = folder)
-          saveRDS(fit, temporary)
-          if (!file.rename(temporary, path)) stop("Could not save ", path)
+    for (rep in replications) {
+      for (method in methods) {
+        record <- simulation_fit(n, m, rep, method)
+        if (record$status != "complete") {
+          stop(method, " failed for n=", n, ", m=", m, ", replication=", rep,
+               ": ", record$message, ". The failed record is saved.")
         }
-        records[[length(records) + 1L]] <- fit[[component]]
+        if (component == "errors") {
+          rows[[length(rows) + 1L]] <- data.frame(n = n, m = m, rep = rep,
+            method = method, coef_error = record$error)
+        } else if (method != "Target-lasso") {
+          rows[[length(rows) + 1L]] <- data.frame(n = n, m = m, rep = rep,
+            method = method, source = seq_len(m), group = record$groups,
+            mass = record$mass, source_n = n,
+            source_weight_definition = if (method == "Trans-lasso") "dominant candidate" else "estimated")
+        }
       }
     }
   }
-  do.call(rbind, records)
+  do.call(rbind, rows)
 }

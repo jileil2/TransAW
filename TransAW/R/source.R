@@ -1,4 +1,4 @@
-fit_lasso <- function(X, y, weights = NULL, lambda = NULL, nfolds = 5, seed = NULL) {
+fit_lasso <- function(X, y, weights = NULL, lambda = NULL, nfolds = 5, seed = NULL, rule = "lambda.1se") {
   nfolds <- min(nfolds, max(3L, floor(nrow(X) / 10)))
   if (is.null(weights)) weights <- rep(1, nrow(X))
   weights <- pmax(weights, 1e-8)
@@ -17,8 +17,8 @@ fit_lasso <- function(X, y, weights = NULL, lambda = NULL, nfolds = 5, seed = NU
       intercept = FALSE, standardize = FALSE, nfolds = nfolds,
       foldid = foldid
     )
-    beta <- as.numeric(stats::coef(fit, s = "lambda.min"))[-1]
-    lam <- fit$lambda.min
+    beta <- as.numeric(stats::coef(fit, s = rule))[-1]
+    lam <- fit[[rule]]
   } else {
     fit <- glmnet::glmnet(
       x = X, y = y, weights = weights, alpha = 1,
@@ -61,21 +61,29 @@ source_lasso_fit_for_gamma <- function(gamma, stacked, cfg, lambda = NULL, seed 
     weights = w,
     lambda = lambda,
     nfolds = cfg$nfolds,
-    seed = seed
+    seed = seed,
+    rule = "lambda.1se"
   )
   fit$support <- which(abs(fit$beta) > 1e-8)
   fit
 }
 
 select_trans_aw_source_map <- function(stacked, n_source, cfg, seed = NULL) {
-  # CV is used only once to choose the source-side penalty level at the
-  # pooled source weight. During source-weight learning, the weighted Lasso is
-  # recomputed for each candidate gamma with this fixed lambda.
   gamma_pool <- n_source / sum(n_source)
-  fit <- source_lasso_fit_for_gamma(gamma_pool, stacked, cfg, seed = seed)
+  cache <- new.env(parent = emptyenv())
+  fit_at_weights <- function(gamma) {
+    key <- paste(sprintf("%.17g", gamma), collapse = ",")
+    if (is.null(cache[[key]])) {
+      # Reuse the CV folds, but select lambda.1se again at the new weights.
+      cache[[key]] <- source_lasso_fit_for_gamma(gamma, stacked, cfg, seed = seed)
+    }
+    cache[[key]]
+  }
+  fit <- fit_at_weights(gamma_pool)
   list(
     gamma_pool = gamma_pool,
-    lambda_src = fit$lambda
+    lambda_src = fit$lambda,
+    fit_at_weights = fit_at_weights
   )
 }
 
@@ -143,8 +151,11 @@ fixed_support_post_lasso_derivatives <- function(gamma, stacked, support,
 }
 
 fit_source_path <- function(gamma, stacked, source_map, cfg) {
-  if (!is.null(source_map$shared_fit)) return(source_map$shared_fit(gamma))
-  fit <- source_lasso_fit_for_gamma(gamma, stacked, cfg, lambda = source_map$lambda_src)
-  beta <- source_post_lasso_for_gamma(gamma, stacked, fit$support, cfg)
-  list(beta_ref = beta, support = fit$support)
+  fit <- source_map$fit_at_weights(gamma)
+  beta <- if (!is.null(source_map$shared_fit)) {
+    source_map$shared_fit(gamma, fit$support)
+  } else {
+    source_post_lasso_for_gamma(gamma, stacked, fit$support, cfg)
+  }
+  list(beta_ref = beta, support = fit$support, lambda = fit$lambda)
 }

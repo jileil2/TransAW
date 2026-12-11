@@ -2,10 +2,11 @@ library(TransAW)
 source("tables/Main-Table-2/kinase-design.R")
 source("tables/Main-Table-2/kinase-trans-lasso.R")
 source("methods/target-lasso.R")
+source("methods/kinase-trans-aw.R")
 source("methods/riw-tl.R")
 
 fit_full_sample <- function() {
-  folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "full-sample")
+  folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "full-sample-one-se")
   dir.create(folder, recursive = TRUE, showWarnings = FALSE)
   path <- file.path(folder, "fit.rds")
   if (file.exists(path)) return(readRDS(path))
@@ -14,17 +15,13 @@ fit_full_sample <- function() {
   d <- prepare_kinases(panel)
   dat <- benchmark_input(d$target, d$sources)
   seed <- 20261118L
-  aw <- TransAW(data = d$target, sources = d$sources, shared_design = TRUE, seed = seed)
+  aw <- fit_kinase_trans_aw(d$target, d$sources, seed)
   target <- lasso_cv(dat$X0, dat$y0, seed)
-  tl <- fit_paper_trans_lasso(dat, seed, return_sources = TRUE)
+  tl <- fit_author_trans_lasso(dat, seed, return_sources = TRUE)
   riw <- riw_fit(dat, seed)
 
-  selected <- sapply(tl$orientations, function(fit) {
-    fit$membership[which.max(fit$probability), ]
-  })
-  inclusion <- rowMeans(selected)
   weights <- data.frame(enzyme = kinases, trans_aw = aw$weights,
-                       trans_lasso = inclusion / sum(inclusion), riw_tl = riw$mass)
+                       trans_lasso = selected_source_weights(tl)$weights, riw_tl = riw$mass)
 
   # Express coefficients on the original binary-predictor scale.
   beta <- matrix(0, 256, 4, dimnames = list(paste0("bit", 0:255),
@@ -33,6 +30,7 @@ fit_full_sample <- function() {
                                   d$sd / d$predictor_scale
   intercept <- d$mean - drop(colMeans(panel[paste0("bit", 0:255)]) %*% beta)
   fit <- list(coefficients = beta, intercept = intercept, source_weights = weights,
+              trans_lasso_diagnostics = tl$source_summary,
               seed = seed, n = nrow(panel), p = 256L,
               retained_predictors = d$retained_predictors)
   temporary <- tempfile(tmpdir = folder)

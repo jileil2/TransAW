@@ -1,7 +1,7 @@
 Package: TransAW
 Type: Package
 Title: Adaptive Source Weighting for High-Dimensional Transfer Learning
-Version: 0.2.0
+Version: 0.4.0
 Authors@R: person("Jilei", "Lin", email = "jileilinstat@gmail.com", role = c("aut", "cre"))
 Description: Fits a sparse linear regression for a target population using
     adaptive weights on one or more source samples. A two-fold procedure

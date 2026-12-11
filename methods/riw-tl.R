@@ -1,3 +1,15 @@
+# Select the largest regression penalty within one SE of the minimum CV error.
+riw_one_se_coefficients <- function(object, ...) {
+  if (inherits(object, "cv.ncvreg")) {
+    best <- which.min(object$cve)
+    eligible <- object$lambda[object$cve <= object$cve[best] + object$cvse[best]]
+    index <- match(max(eligible), object$fit$lambda)
+    return(stats::coef(object$fit, which = index, ...))
+  }
+  if (inherits(object, "cv.glmnet")) return(stats::coef(object, s = "lambda.1se", ...))
+  stats::coef(object, ...)
+}
+
 # Zhao et al. reference implementation, downloaded only when a refit is requested.
 riw_reference <- NULL
 load_riw_reference <- function() {
@@ -10,6 +22,7 @@ load_riw_reference <- function() {
   }
   env <- new.env(parent = globalenv())
   sys.source(path, envir = env)
+  env$coef <- riw_one_se_coefficients
   env
 }
 
@@ -72,14 +85,12 @@ riw_rotation <- function(X01, Y01, X02, Y02,
   m <- length(X11)
 
   target_fit <- ncvreg::cv.ncvreg(X01, Y01, family = "gaussian", penalty = "SCAD")
-  beta_target <- as.numeric(stats::coef(target_fit))[-1]
+  beta_target <- as.numeric(riw_one_se_coefficients(target_fit))[-1]
 
   beta_source <- matrix(0, nrow = p, ncol = m)
   for (k in seq_len(m)) {
     source_fit <- glmnet::cv.glmnet(X11[[k]], Y11[[k]], family = "gaussian", alpha = 1)
-    # Match the Zhao reference code: coef(cv.glmnet_object) is used without
-    # specifying s, so the replay must not force lambda.min here.
-    beta_source[, k] <- as.numeric(stats::coef(source_fit))[-1]
+    beta_source[, k] <- as.numeric(stats::coef(source_fit, s = "lambda.1se"))[-1]
   }
 
   YY <- Y02

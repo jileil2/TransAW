@@ -51,7 +51,8 @@ for row in panel:
             if fragment == example["fragment_smiles"]:
                 coverage[example["bit"]].add(compound)
 
-colors = [(0.94, 0.80, 0.42), (0.94, 0.56, 0.79), (0.45, 0.78, 0.94)]
+# Magenta, deepskyblue, and indianred1, in panel order.
+colors = [(1.0, 0.0, 1.0), (0.0, 191 / 255, 1.0), (1.0, 106 / 255, 106 / 255)]
 for example, color in zip(examples, colors):
     bit, compound = example["bit"], example["compound"]
     assert len(coverage[bit]) == int(example["fragment_compounds"])

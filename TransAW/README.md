@@ -8,9 +8,9 @@ Rather than deciding which sources to include or assigning them equal weight, Tr
 
 The estimator has four steps:
 
-1. **Bilevel estimation.** Source weights are chosen to minimize target prediction error, with a penalty favoring a larger effective source sample size. For each candidate set of weights, the source regression is estimated by weighted LASSO followed by least squares on the selected variables.
+1. **Bilevel estimation.** Source weights are chosen to minimize target prediction error, with a penalty favoring a larger effective source sample size. For each candidate set of weights, the source regression is estimated by weighted lasso followed by least squares on the selected variables.
 2. **Orthogonalization.** An orthogonalized source coefficient removes the first-order effect of estimating the source weights. Two-fold cross-fitting separates the target observations used to estimate the weights from those used to evaluate the score and Hessian.
-3. **Sparse target adjustment.** A LASSO regression on the held-out target fold estimates the remaining source–target coefficient difference, allowing the target data to focus on this difference rather than estimating the full coefficient vector from scratch.
+3. **Sparse target adjustment.** A lasso regression on the held-out target fold estimates the remaining source–target coefficient difference, allowing the target data to focus on this difference rather than estimating the full coefficient vector from scratch.
 4. **Final estimator.** The two target folds exchange roles, and the resulting coefficient estimates are averaged.
 
 The source weights are **nonnegative and sum to one**. They weight the source regression losses.
@@ -80,6 +80,12 @@ fit <- TransAW(
 
 Named predictors are matched across datasets by column name; unnamed matrices must use the same column order. Predictors should have consistent definitions and scales across populations. **The package does not automatically standardize predictors.** It requires at least 12 target observations, two predictors, and six observations across the sources; all predictors and responses must be finite numeric values.
 
+## Penalty selection
+
+Both the source lasso and the target adjustment use the one-standard-error rule (`lambda.1se`). At each candidate set of source weights, the source penalty is selected again by weighted cross-validation. The CV folds stay fixed during the weight search.
+
+The fitted object stores the final source penalty and selected predictors for each target fold in `source_lambda` and `source_support`.
+
 ## Fitted results
 
 | Command or component | Result |
@@ -92,7 +98,7 @@ Named predictors are matched across datasets by column name; unnamed matrices mu
 | `fit$diagnostics` | Optimization status, effective source sample size, and orthogonalization diagnostics |
 | `plot(fit)` | Bar plot of mean source weights |
 
-The main options are `multiplier` (source-weight penalty multiplier; default `0.01`), `seed`, and `nfolds` (LASSO cross-validation folds). For sources sharing an identical design matrix in the same row order, `shared_design = TRUE` enables a specialized calculation. The `coordinates` and `fold_weights` arguments are intended for alternative orthogonalization calculations and reproducibility checks.
+The main options are `multiplier` (source-weight penalty multiplier; default `0.01`), `seed`, and `nfolds` (lasso cross-validation folds). For sources sharing an identical design matrix in the same row order, `shared_design = TRUE` enables a specialized calculation. The `coordinates` and `fold_weights` arguments are intended for alternative orthogonalization calculations and reproducibility checks.
 
 For complete argument definitions and further examples, run:
 

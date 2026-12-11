@@ -45,7 +45,7 @@ TransAW <- function(formula = NULL, data, sources, multiplier = 0.01,
   if (!is.logical(shared_design) || length(shared_design) != 1L || is.na(shared_design)) {
     stop("shared_design must be TRUE or FALSE.")
   }
-  if (shared_design) src$shared_fit <- shared_source_fit(cohorts, src$lambda_src)
+  if (shared_design) src$shared_fit <- shared_source_fit(cohorts)
   if (!is.null(fold_weights)) {
     fold_weights <- validate_fold_weights(fold_weights, source_names)
   }
@@ -62,10 +62,13 @@ TransAW <- function(formula = NULL, data, sources, multiplier = 0.01,
     }
     x <- target$x[heldout, , drop = FALSE]
     y <- target$y[heldout]
+    source_fit <- fit_source_path(weights$gamma, stacked, src, cfg)
     orth <- orthogonal_source_lasso(weights$gamma, stacked, sizes, x, y, src, cfg)
     beta <- fit_adjustment(x, y, orth$beta, cfg, seed + seed_offset + 100L)
-    list(beta = beta, gamma = weights$gamma, diagnostics = data.frame(
+    list(beta = beta, gamma = weights$gamma, source_lambda = source_fit$lambda,
+         source_support = source_fit$support, diagnostics = data.frame(
       n_learning = length(learn), n_heldout = length(heldout),
+      source_lambda = source_fit$lambda,
       objective = weights$objective, optimizer_status = weights$status,
       effective_source_n = effective_source_n(weights$gamma, sizes), orth$diagnostics
     ))
@@ -79,7 +82,11 @@ TransAW <- function(formula = NULL, data, sources, multiplier = 0.01,
   structure(list(call = call, coefficients = beta, weights = colMeans(weights),
                  fold_weights = weights, diagnostics = do.call(rbind, lapply(fits, "[[", "diagnostics")),
                  folds = stats::setNames(folds, c("A", "B")), multiplier = multiplier,
-                 source_lambda = src$lambda_src, source_sizes = stats::setNames(sizes, source_names),
+                 source_lambda = vapply(fits, "[[", numeric(1), "source_lambda"),
+                 source_support = lapply(fits, "[[", "source_support"),
+                 initial_source_lambda = src$lambda_src,
+                 source_tuning = "lambda.1se at each source-weight evaluation",
+                 source_sizes = stats::setNames(sizes, source_names),
                  predictors = predictors, formula = formula),
             class = "TransAW")
 }
