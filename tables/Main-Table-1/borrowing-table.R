@@ -42,7 +42,7 @@ write_borrowing_table <- function(weights, stem) {
         first <- method == methods[1]
         m_label <- if (first && n == 100) sprintf("\\multirow{6}{*}[-.75pt]{%d}", m) else ""
         n_label <- if (first) sprintf("\\multirow{3}{*}{%d}", n) else ""
-        fields <- c(m_label, n_label, if (method == "Trans-lasso") "Trans-LASSO" else method, values)
+        fields <- c(m_label, n_label, if (method == "Trans-lasso") "Trans-lasso" else method, values)
         lines <- c(lines, paste0(paste(fields, collapse = " & "), " \\\\"))
       }
     }

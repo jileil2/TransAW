@@ -2,7 +2,7 @@
 
 This repository contains the R package and reproducibility materials for *Adaptive Weighting of Sources in Transfer Learning for High-Dimensional Linear Regression*, by Jilei Lin, Huixia Judy Wang, Mingrui Liu, and Wenyi Wang.
 
-Trans-AW estimates continuous weights for heterogeneous source datasets using target prediction loss. It combines a source-weighted lasso and least-squares refit with a cross-fitted orthogonal correction and a sparse target adjustment. The target data determine how much information to borrow from each source.
+Trans-AW estimates continuous weights for heterogeneous source datasets using target prediction loss. It uses a source-weighted lasso for variable selection, followed by post-lasso weighted least-squares refitting, a cross-fitted orthogonal correction, and a sparse target adjustment. The target data determine how much information to borrow from each source.
 
 ## R package
 
@@ -12,7 +12,7 @@ remotes::install_github("jileil2/TransAW", subdir = "TransAW")
 library(TransAW)
 ```
 
-Version 0.4.0 uses the one-standard-error rule (`lambda.1se`) for both the source lasso and the target adjustment. The source penalty is selected again at each candidate set of source weights, using the same CV folds throughout the weight search. See the [package README](TransAW/README.md) for an example and [function documentation](TransAW/man/TransAW.Rd) for the arguments and fitted results.
+By default, the source lasso and sparse target adjustment use the one-standard-error rule (`lambda.1se`) to select their regularization parameters by cross-validation (CV). The source lasso regularization parameter is reselected at each candidate vector of source weights, using fixed CV folds throughout the optimization. See the [package README](TransAW/README.md) for an example and [function documentation](TransAW/man/TransAW.Rd) for the arguments and fitted results.
 
 ## Reproduce the figures and tables
 
@@ -20,14 +20,14 @@ Run commands from the repository root. Scripts ending in `-from-rds.R` use saved
 
 | Item | Contents |
 | --- | --- |
-| [Figure 1](figures/Main-Figure-1/) | Coefficient error and relative efficiency for the completed eight-setting simulation |
+| [Figure 1](figures/Main-Figure-1/) | Squared coefficient error and relative efficiency for the completed eight-setting simulation |
 | [Figure 2](figures/Main-Figure-2/) | Test RMSE across scaffold-based training–test splits |
 | [Figure 3](figures/Main-Figure-3/) | Inhibition profiles for the target and source kinases |
-| [Figure 4](figures/Main-Figure-4/) | Molecular environments for the three largest Trans-AW coefficients |
+| [Figure 4](figures/Main-Figure-4/) | Molecular environments for the three largest absolute Trans-AW coefficients |
 | [Table 1](tables/Main-Table-1/) | Effective source sample sizes by compatibility group |
 | [Table 2](tables/Main-Table-2/) | Mean test RMSE and Monte Carlo standard errors |
 | [Table 3](tables/Main-Table-3/) | Full-sample source weights |
-| [Table 4](tables/Main-Table-4/) | Full-sample coefficients and molecular-environment frequencies |
+| [Table 4](tables/Main-Table-4/) | Full-sample coefficients and molecular-environment coverage |
 | [Supplementary Figure S1](figures/Supplement-Figure-S1/) | Penalty sensitivity with 100 observations per source; updated results pending |
 | [Supplementary Figure S2](figures/Supplement-Figure-S2/) | Penalty sensitivity with 300 observations per source; updated results pending |
 
@@ -61,19 +61,19 @@ R CMD INSTALL TransAW
 
 The analysis scripts save individual fits and resume from those files. The [simulation instructions](figures/Main-Figure-1/README.md) and [kinase instructions](tables/Main-Table-2/README.md) describe full runs and smaller subsets.
 
-All methods use one-SE selection for cross-validated regression penalties. Trans-lasso uses the authors' implementation and lambda grid, with a one-SE common penalty constant that scales both pooling and target adjustment. RIW-TL uses one-SE selection for its preliminary source lasso and target SCAD fits; its threshold search still minimizes CV error, and its final formula-based penalty is unchanged. The authors' source files are downloaded at fixed revisions and cached in `results/reference/`.
+In these analyses, all cross-validated regression regularization parameters use the one-standard-error rule. Trans-lasso uses the authors' implementation and regularization grid, with one-SE selection of the common regularization constant used in pooled estimation and target bias correction ([Li et al., 2022](https://doi.org/10.1111/rssb.12479)). Residual importance weighted transfer learning (RIW-TL) uses one-SE selection for its preliminary source lasso and target smoothly clipped absolute deviation (SCAD) regressions; its observation-filtering thresholds still minimize CV error, and its final formula-based regularization parameter is unchanged ([Zhao et al., 2026](https://doi.org/10.1080/01621459.2026.2623997)). The authors' source files are downloaded at fixed revisions and cached in `results/reference/`.
 
-The simulation uses `c1 = 0.1`, `c2 = 2`, and `c3 = 4`, with source distances `c1 * r_n`, `c2 * sqrt(r_n)`, and `c3`, respectively. It includes 200 replications for each combination of 5, 10, 15, or 20 sources and 100 or 300 observations per source. Figure 1 includes relative efficiency, defined as target-only lasso's mean coefficient error divided by each method's mean error. The first ten replications informed the choice of `c2`; the saved records also allow summaries of replications 11–200.
+The simulation uses `c1 = 0.1`, `c2 = 2`, and `c3 = 4`, with Euclidean distances between source and target coefficient vectors of `c1 * r_n`, `c2 * sqrt(r_n)`, and `c3`, respectively, where `r_n = sqrt(16 * log(500) / 150)`. It includes 200 replications for each combination of 5, 10, 15, or 20 sources and 100 or 300 observations per source. Figure 1 reports squared coefficient error, `sum((beta_hat - beta_target)^2)`, and empirical relative efficiency, defined as target-only lasso's mean squared coefficient error divided by that of each method. The first ten replications informed the choice of `c2`; the saved records also allow summaries of replications 11–200.
 
-The kinase analysis uses 100 fixed 70:30 scaffold-based splits and the full historical source assays. Inner regression CV follows each implementation's ordinary folds. The saved results contain 100 successful predictions for Trans-AW, Trans-lasso, and target-only lasso, and 86 for RIW-TL. Failed RIW-TL predictions remain missing. The application optimizer continues infeasible solutions with tighter numerical tolerances while retaining the same data, folds, and objective.
+The kinase analysis uses 100 fixed 70:30 scaffold-based splits and the full historical source assays. Inner CV for regression tuning uses observation-level folds within each implementation. The saved results contain 100 successful predictions for Trans-AW, Trans-lasso, and target-only lasso, and 86 for RIW-TL. Failed RIW-TL predictions remain missing. The application optimizer continues infeasible solutions with tighter numerical tolerances while retaining the same data, folds, and objective.
 
-The updated penalty-sensitivity analysis uses the same data, folds, and one-SE implementation over seven weight-penalty multipliers. Its code is included; the new results will be added when the run is complete.
+The updated penalty-sensitivity analysis uses the same data, folds, and one-SE implementation over seven values of the multiplier for the penalty on the weights of sources. Its code is included; the new results will be added when the run is complete.
 
 ## Source weights
 
-Trans-AW averages its two fold-specific source-weight vectors. For Trans-lasso, the candidate with the largest effective aggregation weight is selected in each internal fit. Its sources receive weights proportional to their sample sizes; an empty candidate gives zero source weights. The two vectors are averaged without further normalization. RIW-TL sums observation-level importance weights within each source and normalizes the totals.
+Trans-AW averages its two fold-specific source-weight vectors. Trans-lasso combines candidate coefficient estimators by Q-aggregation. To summarize its source weights, we identify the candidate estimator with the largest effective aggregation weight in each internal sample split. Within that candidate, selected sources receive weights proportional to their sample sizes; the target-only candidate has an empty source subset and gives zero source weights. The two source-weight vectors are averaged without further normalization. This summary describes the dominant candidate in each split. RIW-TL source weights are obtained by summing observation-level importance weights within each source and normalizing the totals.
 
-Trans-lasso's effective aggregation weights are tracked through the authors' smoothed coefficient updates. These are distinct from the last aggregation weights returned by the algorithm. Candidate-level kinase diagnostics are included in `data/kinase-trans-lasso-diagnostics.rds`.
+Trans-lasso's effective aggregation weights are the coefficients in the convex combination of candidate estimators that defines its final coefficient estimate. They are tracked through the authors' smoothed coefficient updates and differ from the aggregation weights returned at the last iteration. Candidate-level kinase diagnostics are included in `data/kinase-trans-lasso-diagnostics.rds`.
 
 The [data README](data/README.md) describes the public kinase data, fingerprints, and saved results.
 

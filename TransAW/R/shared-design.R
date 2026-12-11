@@ -1,4 +1,4 @@
-# With the same compounds in every screen, a weighted sum of squared errors
+# With identical design matrices across sources, a weighted sum of squared errors
 # differs from regression on the weighted mean response by a constant.
 shared_source_fit <- function(cohorts) {
   x <- cohorts[[1]]$x

@@ -1,12 +1,12 @@
 Package: TransAW
 Type: Package
 Title: Adaptive Source Weighting for High-Dimensional Transfer Learning
-Version: 0.4.0
+Version: 0.4.1
 Authors@R: person("Jilei", "Lin", email = "jileilinstat@gmail.com", role = c("aut", "cre"))
 Description: Fits a sparse linear regression for a target population using
-    adaptive weights on one or more source samples. A two-fold procedure
-    learns source weights from target prediction error, corrects the source
-    coefficient estimate for weight estimation, and fits a sparse target
+    adaptive weights on one or more source samples. Two-fold cross-fitting
+    combines source-weight estimation, post-lasso refitting, an orthogonal
+    correction for source-weight estimation error, and a sparse target
     adjustment. Provides target predictions and fold-specific source weights.
 URL: https://github.com/jileil2/TransAW
 License: GPL-3

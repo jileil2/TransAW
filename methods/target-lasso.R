@@ -1,4 +1,4 @@
-# Target-only LASSO and the common matrix representation.
+# Target-only lasso and the common matrix representation.
 benchmark_input <- function(target, sources) {
   list(X0 = target$x, y0 = target$y, X_sources = unname(lapply(sources, "[[", "x")),
        y_sources = unname(lapply(sources, "[[", "y")))

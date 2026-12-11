@@ -54,6 +54,7 @@ plot_source_sample_sizes <- function(errors, path) {
   write.csv(summary$efficiency, file.path(dirname(path), "relative-efficiency.csv"), row.names = FALSE)
   colors <- c("Trans-AW" = "magenta", "Trans-lasso" = "deepskyblue",
               "RIW-TL" = "indianred1", "Target-lasso" = "black")
+  labels <- c("Trans-AW", "Trans-lasso", "RIW-TL", "Target-only lasso")
   shapes <- c("Trans-AW" = 16, "Trans-lasso" = 17, "RIW-TL" = 15, "Target-lasso" = 18)
   panel <- function(n, relative = FALSE) {
     rows <- if (relative) summary$efficiency else summary$errors
@@ -65,8 +66,8 @@ plot_source_sample_sizes <- function(errors, path) {
     g <- ggplot(d, aes(m, mean, color = method, shape = method, group = method)) +
       geom_line(linewidth = .65) + geom_point(size = 2.1) +
       geom_errorbar(aes(ymin = lower95, ymax = upper95), width = .45, linewidth = .45) +
-      scale_color_manual(values = colors, limits = names(colors), drop = FALSE) +
-      scale_shape_manual(values = shapes, limits = names(shapes), drop = FALSE) +
+      scale_color_manual(values = colors, limits = names(colors), labels = labels, drop = FALSE) +
+      scale_shape_manual(values = shapes, limits = names(shapes), labels = labels, drop = FALSE) +
       scale_x_continuous(breaks = c(5, 10, 15, 20)) +
       scale_y_continuous(breaks = breaks, limits = c(0, upper), expand = expansion(mult = c(0, .02))) +
       labs(x = if (relative) "Number of sources" else NULL,

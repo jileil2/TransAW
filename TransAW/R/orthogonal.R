@@ -52,12 +52,10 @@ stabilized_solve <- function(H, b, ridge = 1e-8, abs_floor = 1e-3) {
 orthogonal_source_lasso <- function(gamma, stacked, n_source,
                                     X_score, y_score, source_map, cfg) {
   m <- length(gamma)
-  # Global source-weight learning is bilevel.  Local derivatives for the
-  # orthogonal correction are computed on the selected support at gamma,
-  # matching the local support-stability event in the theory.  The outer
-  # simplex optimizer treats the bilevel objective as a black box. D_beta is
-  # source-side; both H_gamma and S_gamma use the held-out target fold so the
-  # score expansion and its inverse use the same empirical Hessian.
+  # Estimate source weights by bilevel optimization. For the orthogonal
+  # correction, differentiate the post-lasso source estimator while holding
+  # its selected predictors fixed. Evaluate the target score and Hessian on
+  # the complementary target fold.
   local_path <- fit_source_path(gamma, stacked, source_map, cfg)
   support <- local_path$support
   beta_src <- local_path$beta_ref

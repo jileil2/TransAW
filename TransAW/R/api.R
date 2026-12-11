@@ -6,10 +6,10 @@ TransAW <- function(formula = NULL, data, sources, multiplier = 0.01,
   columns <- if (!is.null(formula)) formula_columns(formula, data)
   target <- read_cohort(data, columns, "Target")
   if (nrow(target$x) < 12L || ncol(target$x) < 2L) {
-    stop("Supply at least 12 target observations and two predictors for Lasso cross-validation.")
+    stop("Supply at least 12 target observations and two predictors for lasso cross-validation.")
   }
   if (!is.list(sources) || is.data.frame(sources) || !length(sources)) {
-    stop("Supply one or more cohorts in a list of sources.")
+    stop("Supply one or more source datasets in a list.")
   }
   if (!is.numeric(multiplier) || length(multiplier) != 1L ||
       !is.finite(multiplier) || multiplier < 0) stop("multiplier must be finite and nonnegative.")
@@ -26,7 +26,7 @@ TransAW <- function(formula = NULL, data, sources, multiplier = 0.01,
     cohort
   }, sources, source_names)
   sizes <- unname(vapply(cohorts, function(s) nrow(s$x), integer(1)))
-  if (sum(sizes) < 6L) stop("Lasso cross-validation needs at least six pooled source rows.")
+  if (sum(sizes) < 6L) stop("Supply at least six source observations in total for lasso cross-validation.")
   stacked <- stack_sources(lapply(cohorts, "[[", "x"), lapply(cohorts, "[[", "y"))
   cfg <- list(p = p, nfolds = as.integer(nfolds), active_tol = 1e-4, coordinates = coordinates)
   # Some numerical dependencies initialize their RNG on first use.

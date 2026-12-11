@@ -6,7 +6,7 @@ project_simplex <- function(gamma, lower = 0) {
 }
 
 ############################################################
-# Sample-size-aware source-weight stabilization
+# Quadratic penalty on the weights of sources
 ############################################################
 
 weighted_centered_l2 <- function(gamma, n_source) {

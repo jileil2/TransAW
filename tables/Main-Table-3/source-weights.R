@@ -6,6 +6,6 @@ write_source_table <- function(weights, stem) {
   write.csv(data.frame(source = order, shares), paste0(stem, ".csv"), row.names = FALSE)
   rows <- sprintf("%s & %.2f & %.2f & %.2f \\\\", labels,
                   shares$trans_aw, shares$trans_lasso, shares$riw_tl)
-  writeLines(c("\\begin{tabular}{lrrr}", "Source & Trans-AW & Trans-LASSO & RIW-TL \\\\",
+  writeLines(c("\\begin{tabular}{lrrr}", "Source & Trans-AW & Trans-lasso & RIW-TL \\\\",
                rows, "\\end{tabular}"), paste0(stem, ".tex"))
 }
