@@ -20,7 +20,7 @@ Run commands from the repository root. Scripts ending in `-from-rds.R` use saved
 
 | Item | Contents |
 | --- | --- |
-| [Figure 1](figures/Main-Figure-1/) | Squared coefficient error and relative efficiency for the completed eight-setting simulation |
+| [Figure 1](figures/Main-Figure-1/) | Squared coefficient error and relative efficiency for the 24-setting simulation, including Trans-AW without orthogonalization |
 | [Figure 2](figures/Main-Figure-2/) | Test RMSE across scaffold-based training–test splits |
 | [Figure 3](figures/Main-Figure-3/) | Inhibition profiles for the target and source kinases |
 | [Figure 4](figures/Main-Figure-4/) | Molecular environments for the three largest absolute Trans-AW coefficients |
@@ -42,7 +42,7 @@ Rscript tables/Main-Table-3/Main-Table-3-from-rds.R
 Rscript tables/Main-Table-4/Main-Table-4-from-rds.R
 ```
 
-R figures use `ggplot2`, `patchwork`, `tikzDevice`, and TeX with `pdflatex`, TikZ, `standalone`, `mathpazo`, and `newpx`. Table scripts use base R. Figure 3 is drawn directly from the supplied data. Figure 4 also requires the Python packages listed in its directory, `pdfcrop`, and `newtxtext`:
+R figures use `ggplot2`, `patchwork`, `tikzDevice`, and TeX with `pdflatex`, TikZ, `standalone`, `mathpazo`, `newpx`, `newtxtext`, and `newtxmath`. Table scripts use base R. Figure 3 is drawn directly from the supplied data. Figure 4 also requires the Python packages listed in its directory, `pdfcrop`, and `newtxtext`:
 
 ```sh
 Rscript figures/Main-Figure-3/Main-Figure-3.R
@@ -63,7 +63,7 @@ The analysis scripts save individual fits and resume from those files. The [simu
 
 In these analyses, all cross-validated regression regularization parameters use the one-standard-error rule. Trans-lasso uses the authors' implementation and regularization grid, with one-SE selection of the common penalty constant used in pooled estimation and sparse target adjustment ([Li et al., 2022](https://doi.org/10.1111/rssb.12479)). Residual importance weighted transfer learning (RIW-TL) uses one-SE selection for its preliminary source lasso and target smoothly clipped absolute deviation (SCAD) regressions; its observation-filtering thresholds still minimize CV error, and its final formula-based regularization parameter is unchanged ([Zhao et al., 2026](https://doi.org/10.1080/01621459.2026.2623997)). The authors' source files are downloaded at fixed revisions and cached in `results/reference/`.
 
-The simulation uses `c1 = 0.1`, `c2 = 2`, and `c3 = 4`, with Euclidean distances between source and target coefficient vectors of `c1 * r_n`, `c2 * sqrt(r_n)`, and `c3`, respectively, where `r_n = sqrt(16 * log(500) / 150)`. It includes 200 replications for each combination of 5, 10, 15, or 20 sources and 100 or 300 observations per source. Figure 1 reports squared coefficient error, `sum((beta_hat - beta_target)^2)`, and relative efficiency, defined as target-only lasso's mean squared coefficient error divided by that of each method. The first ten replications informed the choice of `c2`; the saved records also allow summaries of replications 11–200.
+Figure 1 includes 200 replications for each of 24 settings: `h = 2, 4, 6`, 5, 10, 15, or 20 sources, and 100 or 300 observations per source. The distances between source and target coefficient vectors are `0.1 * r_n`, `(h / 3) * sqrt(r_n)`, and `2 * h / 3` for compatible, mildly compatible, and non-compatible sources, respectively, where `r_n = sqrt(16 * log(500) / 150)`. The saved results include Trans-AW without orthogonalization, which estimates the weights and sparse target adjustment using the full target sample. Relative efficiency is target-only lasso's mean squared coefficient error divided by that of each method. The saved-result script reproduces the complete figure; the existing refitting entry point covers the four original methods at `h = 6`.
 
 The kinase analysis uses 100 fixed 70:30 scaffold-based splits and the full historical source assays. Inner CV for regression tuning uses observation-level folds within each implementation. The saved results contain 100 successful predictions for Trans-AW, Trans-lasso, and target-only lasso, and 86 for RIW-TL. Failed RIW-TL predictions remain missing. The application optimizer continues infeasible solutions with tighter numerical tolerances while retaining the same data, folds, and objective.
 
