@@ -1,10 +1,7 @@
-# Table 1. Effective source sample sizes for both source sample sizes.
-source("figures/Main-Figure-1/fit-simulation.R")
-source("figures/simulation-figures.R")
+# Table 1. Borrowing across three heterogeneity levels, with m = 15 and n_k = 100.
 source("tables/Main-Table-1/borrowing-table.R")
 
-weights <- rbind(simulation_fits(100, "weights"), simulation_fits(300, "weights"))
-folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Main-Table-1")
-dir.create(folder, recursive = TRUE, showWarnings = FALSE)
-saveRDS(weights, file.path(folder, "Main-Table-1.rds"))
-write_borrowing_table(weights, file.path(folder, "Main-Table-1"))
+group_results <- readRDS("tables/Main-Table-1/Main-Table-1.rds")
+output_dir <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Main-Table-1")
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+write_borrowing_table(group_results, file.path(output_dir, "Main-Table-1"))

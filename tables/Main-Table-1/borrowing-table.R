@@ -1,50 +1,70 @@
-# Format the simulation table in manuscript order.
-write_borrowing_table <- function(weights, stem) {
-  if (!"source_weight_definition" %in% names(weights) ||
-      any(weights$source_weight_definition[weights$method %in% c("Trans-LASSO", "Trans-lasso")] != "dominant candidate")) {
-    stop("Table 1 requires dominant-candidate Trans-lasso weights.")
-  }
-  sizes <- effective_sample_size(weights)
-  rows <- aggregate(share ~ m + n + method + group, sizes, function(x) {
-    c(mean = mean(x), mcse = sd(x) / sqrt(length(x)), replications = length(x))
-  })
-  summary <- cbind(rows[1:4], as.data.frame(rows$share))
-  stopifnot(all(summary$replications == 200))
+# Summarize the group-specific effective sample sizes in manuscript order.
+summarize_borrowing <- function(group_results) {
+  methods <- c("Trans-AW", "Trans-lasso", "RIW-TL")
+  groups <- c("compatible", "mildly compatible", "non-compatible")
+  keys <- c("h", "n", "m", "rep", "method", "group")
+  stopifnot(
+    nrow(group_results) == 5400L,
+    all(group_results$m == 15), all(group_results$n == 100),
+    !anyDuplicated(group_results[keys]),
+    all(is.finite(group_results$effective_n)),
+    all(group_results$effective_n >= 0)
+  )
 
-  write.csv(summary, paste0(stem, ".csv"), row.names = FALSE)
+  summaries <- list()
+  for (h in c(2, 4, 6)) {
+    for (method in methods) {
+      for (group in groups) {
+        selected <- group_results$h == h & group_results$method == method &
+          group_results$group == group
+        replications <- group_results$rep[selected]
+        stopifnot(identical(sort(replications), 1:200))
+        effective_n <- group_results$effective_n[selected]
+        summaries[[length(summaries) + 1L]] <- data.frame(
+          h = h, m = 15, n = 100, method = method, group = group,
+          mean = mean(effective_n),
+          MCSE = sd(effective_n) / sqrt(length(effective_n)),
+          replications = length(effective_n)
+        )
+      }
+    }
+  }
+  do.call(rbind, summaries)
+}
+
+write_borrowing_table <- function(group_results, output_path) {
+  summary <- summarize_borrowing(group_results)
+  write.csv(summary, paste0(output_path, ".csv"), row.names = FALSE)
 
   methods <- c("Trans-AW", "Trans-lasso", "RIW-TL")
   groups <- c("compatible", "mildly compatible", "non-compatible")
   lines <- c(
     "\\begin{table}[!htbp]",
     "\\resultstableformat",
-    "\\renewcommand{\\tablefont}{\\fontsize{8.5}{9.5}\\selectfont}",
+    "\\renewcommand{\\tablefont}{\\fontsize{9}{11}\\selectfont}",
     "\\renewcommand{\\arraystretch}{1.0}",
     "\\setlength{\\tabcolsep}{3pt}",
-    "\\tbl{Mean effective source sample sizes for compatible, mildly compatible, and non-compatible sources across methods, numbers of sources \\(m\\), and source sample sizes \\(n_k\\).}{%",
+    "\\tbl{Mean effective source sample sizes for compatible, mildly compatible, and non-compatible sources across three heterogeneity levels (\\(h=2,4,6\\)), with \\(m=15\\) and \\(n_k=100\\).}{%",
     "\\begin{minipage}{.96\\linewidth}",
-    "\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}rrlrrr@{}}",
+    "\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}rlrrr@{}}",
     "\\noalign{\\hrule height .6pt\\vskip 3pt}",
-    "$m$ & $n_k$ & Method & Compatible & Mildly compatible & Non-compatible \\\\",
+    "$h$ & Method & Compatible & Mildly compatible & Non-compatible \\\\",
     "\\noalign{\\vskip 3pt\\hrule height .3pt\\vskip 3pt}"
   )
-  for (m in c(5, 10, 15, 20)) {
-    if (m != 5) lines <- c(lines, "\\noalign{\\vskip 3pt\\hrule height .3pt\\vskip 3pt}")
-    for (n in c(100, 300)) {
-      if (n != 100) lines <- c(lines, "\\noalign{\\vskip 1.5pt}")
-      for (method in methods) {
-        values <- vapply(groups, function(group) {
-          row <- summary[summary$n == n & summary$m == m &
-                         summary$method == method & summary$group == group, ]
-          stopifnot(nrow(row) == 1)
-          sprintf("%.1f (%.1f)", row$mean, row$mcse)
-        }, character(1))
-        first <- method == methods[1]
-        m_label <- if (first && n == 100) sprintf("\\multirow{6}{*}[-.75pt]{%d}", m) else ""
-        n_label <- if (first) sprintf("\\multirow{3}{*}{%d}", n) else ""
-        fields <- c(m_label, n_label, if (method == "Trans-lasso") "Trans-lasso" else method, values)
-        lines <- c(lines, paste0(paste(fields, collapse = " & "), " \\\\"))
-      }
+  for (h in c(2, 4, 6)) {
+    if (h != 2) {
+      lines <- c(lines, "\\noalign{\\vskip 3pt\\hrule height .3pt\\vskip 3pt}")
+    }
+    for (method in methods) {
+      estimates <- vapply(groups, function(group) {
+        row <- summary[summary$h == h & summary$method == method &
+                         summary$group == group, ]
+        sprintf("%.1f (%.1f)", row$mean, row$MCSE)
+      }, character(1))
+      h_label <- if (method == methods[1]) sprintf("\\multirow{3}{*}{%d}", h) else ""
+      method_label <- if (method == "Trans-lasso") "Trans-LASSO" else method
+      cells <- c(h_label, method_label, estimates)
+      lines <- c(lines, paste0(paste(cells, collapse = " & "), " \\\\"))
     }
   }
   lines <- c(lines,
@@ -55,5 +75,6 @@ write_borrowing_table <- function(weights, stem) {
     "\\label{tab:highdim-category-neff}",
     "\\end{table}"
   )
-  writeLines(lines, paste0(stem, ".tex"))
+  writeLines(lines, paste0(output_path, ".tex"))
+  invisible(summary)
 }

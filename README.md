@@ -24,7 +24,7 @@ Run commands from the repository root. Scripts ending in `-from-rds.R` use saved
 | [Figure 2](figures/Main-Figure-2/) | Test RMSE across scaffold-based training–test splits |
 | [Figure 3](figures/Main-Figure-3/) | Inhibition profiles for the target and source kinases |
 | [Figure 4](figures/Main-Figure-4/) | Molecular environments for the three largest absolute Trans-AW coefficients |
-| [Table 1](tables/Main-Table-1/) | Effective source sample sizes by compatibility group |
+| [Table 1](tables/Main-Table-1/) | Effective source sample sizes across three heterogeneity levels, with 15 sources and 100 observations per source |
 | [Table 2](tables/Main-Table-2/) | Mean test RMSE and Monte Carlo standard errors |
 | [Table 3](tables/Main-Table-3/) | Full-sample weights of sources |
 | [Table 4](tables/Main-Table-4/) | Full-sample coefficients and molecular-environment coverage |
@@ -36,7 +36,7 @@ For example:
 ```sh
 Rscript figures/Main-Figure-1/Main-Figure-1-from-rds.R
 Rscript figures/Main-Figure-2/Main-Figure-2-from-rds.R
-Rscript tables/Main-Table-1/Main-Table-1-from-rds.R
+Rscript tables/Main-Table-1/Main-Table-1.R
 Rscript tables/Main-Table-2/Main-Table-2-from-rds.R
 Rscript tables/Main-Table-3/Main-Table-3-from-rds.R
 Rscript tables/Main-Table-4/Main-Table-4-from-rds.R
