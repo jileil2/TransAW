@@ -34,9 +34,9 @@ make_beta0 <- function(p, s0) {
 }
 
 # The same data and sparse source directions are reused across methods.
-simulation_settings <- function(n) {
+simulation_settings <- function(n, h = 6) {
   list(seed = 20261209L, p = 500L, n0 = 150L, s0 = 16L, n_k = n,
-       c1 = .1, c2 = 2, c3 = 4)
+       h = h, c1 = .1, c2 = h / 3, c3 = 2 * h / 3)
 }
 
 generate_simulation_data <- function(rep, m, settings) {
