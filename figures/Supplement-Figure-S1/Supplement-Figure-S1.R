@@ -5,9 +5,14 @@ source("figures/Supplement-Figure-S1/plot-sensitivity.R")
 output_dir <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Supplement-Figure-S1")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-if ("--refit" %in% commandArgs(trailingOnly = TRUE)) {
+arguments <- commandArgs(trailingOnly = TRUE)
+if (length(arguments)) {
+  stopifnot(length(arguments) == 1L, arguments %in% c("--refit", "--recompute"))
   source("figures/Supplement-Figure-S1/simulate-sensitivity.R")
-  errors <- simulate_sensitivity()
+  weights <- if (arguments == "--recompute") {
+    readRDS("figures/Supplement-Figure-S1/fold-weights.rds")
+  }
+  errors <- simulate_sensitivity(fold_weights = weights)
   saveRDS(errors, file.path(output_dir, "Supplement-Figure-S1.rds"))
 } else {
   errors <- readRDS("figures/Supplement-Figure-S1/Supplement-Figure-S1.rds")

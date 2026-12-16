@@ -3,7 +3,8 @@ source("methods/target-lasso.R")
 
 # Reuse the data and cross-validation folds as the penalty multiplier changes.
 sensitivity_replication <- function(n, m, h, replication,
-                                    multipliers = c(0, .0025, .005, .01, .02, .05, .1)) {
+                                    multipliers = c(0, .0025, .005, .01, .02, .05, .1),
+                                    fold_weights = NULL) {
   settings <- simulation_settings(n, h)
   sample_data <- generate_simulation_data(replication, m, settings)
   seed <- settings$seed + 1000L * replication + 10000000L * m
@@ -16,24 +17,25 @@ sensitivity_replication <- function(n, m, h, replication,
     sum((beta - sample_data$beta0)^2)
   }
 
-  trans_aw_error <- function(multiplier) {
-    estimate <- function(method) {
-      method(data = target, sources = sources, seed = seed + 1L,
-             multiplier = multiplier, coordinates = "log_weights")
-    }
-    model <- tryCatch(estimate(TransAW::TransAW), error = function(e) {
-      if (!startsWith(conditionMessage(e), "COBYLA failed to return feasible")) stop(e)
-      # Keep the package unchanged and retry this case with tighter constraints.
-      solver <- new.env(parent = asNamespace("TransAW"))
-      sys.source("figures/Supplement-Figure-S1/weight-optimization.R", envir = solver)
-      retry <- TransAW::TransAW
-      environment(retry) <- solver
-      estimate(retry)
-    })
+  if (!is.null(fold_weights)) {
+    rows <- fold_weights$n == n & fold_weights$m == m &
+            fold_weights$h == h & fold_weights$rep == replication
+    weights <- fold_weights[rows, ]
+    index <- match(multipliers, weights$multiplier)
+    stopifnot(!anyNA(index), !anyDuplicated(weights$multiplier))
+    fold_weights <- weights$weights[index]
+  }
+
+  trans_aw_error <- function(i) {
+    model <- TransAW::TransAW(
+      data = target, sources = sources, seed = seed + 1L,
+      multiplier = multipliers[i], coordinates = "log_weights",
+      fold_weights = if (is.null(fold_weights)) NULL else fold_weights[[i]]
+    )
     squared_error(model$coefficients)
   }
 
-  errors <- vapply(multipliers, trans_aw_error, numeric(1))
+  errors <- vapply(seq_along(multipliers), trans_aw_error, numeric(1))
   target_beta <- lasso_cv(target$x, target$y, seed + 2L)
   list(
     trans_aw = data.frame(n, m, h, rep = replication, multiplier = multipliers, error = errors),
@@ -42,15 +44,17 @@ sensitivity_replication <- function(n, m, h, replication,
 }
 
 simulate_sensitivity <- function(source_sizes = c(100, 300), source_counts = c(5, 10, 15, 20),
-                                 heterogeneity_levels = c(2, 4, 6), replications = 1:200) {
-  folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Supplement-Figure-S1", "replications")
+                                 heterogeneity_levels = c(2, 4, 6), replications = 1:200,
+                                 fold_weights = NULL) {
+  mode <- if (is.null(fold_weights)) "estimated-weights" else "saved-weights"
+  folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Supplement-Figure-S1", mode)
   dir.create(folder, recursive = TRUE, showWarnings = FALSE)
 
   # Save each completed replication so an interrupted run can resume.
   run_replication <- function(n, m, h, replication) {
     path <- file.path(folder, sprintf("n%d-m%d-h%d-rep%03d.rds", n, m, h, replication))
     if (file.exists(path)) return(readRDS(path))
-    result <- sensitivity_replication(n, m, h, replication)
+    result <- sensitivity_replication(n, m, h, replication, fold_weights = fold_weights)
     temporary <- tempfile(tmpdir = folder)
     saveRDS(result, temporary)
     if (!file.rename(temporary, path)) stop("Could not save ", path)

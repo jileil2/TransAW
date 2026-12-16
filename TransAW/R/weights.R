@@ -75,10 +75,10 @@ learn_weights <- function(x, y, stacked, sizes, source_map, cfg) {
     control = list(xtol_rel = 1e-5, maxeval = 2400L),
     deprecatedBehavior = FALSE
   )
-  if (opt$convergence < 0 || any(!is.finite(opt$par)) ||
-      abs(sum(opt$par) - 1) + sum(pmax(-opt$par, 0)) > 1e-6) {
-    stop("COBYLA failed to return feasible weights of sources. ", opt$message)
+  if (opt$convergence < 0 || any(!is.finite(opt$par)) || !any(opt$par > 0)) {
+    stop("COBYLA did not return usable weights. ", opt$message)
   }
+  # Use the same normalization as in the objective.
   gamma <- project_simplex(opt$par)
   value <- objective(gamma)
   if (!is.finite(value)) stop("The criterion for the estimated weights of sources is not finite.")

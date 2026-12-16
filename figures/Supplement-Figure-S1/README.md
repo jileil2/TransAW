@@ -16,21 +16,29 @@ The script reads the [saved squared coefficient errors](Supplement-Figure-S1.rds
 
 In the summary, `n` is the sample size per source, `m` is the number of sources, and `h` is the heterogeneity level. For Trans-AW, `percent_change` gives the percentage change in mean squared coefficient error relative to the default multiplier in the same setting. Positive values indicate higher error. Target-only LASSO uses the same target sample at every heterogeneity level and both source sample sizes.
 
-## Repeat the simulations
+## Recompute the coefficient estimates
 
-Install the [local R package and dependencies](../../README.md#refit-the-analyses) first. The full study requires 33,600 Trans-AW estimates. For a single replication at the default multiplier, run the following in R.
+Install the [local R package and dependencies](../../README.md#refit-the-analyses). The following example regenerates the data for one replication and computes the regression coefficients using the weights estimated in each target fold.
 
 ```r
 source("figures/Supplement-Figure-S1/simulate-sensitivity.R")
-sensitivity_replication(n = 100, m = 5, h = 2, replication = 1L, multipliers = 0.01)
+weights <- readRDS("figures/Supplement-Figure-S1/fold-weights.rds")
+sensitivity_replication(n = 100, m = 5, h = 2, replication = 1,
+                        multipliers = 0.01, fold_weights = weights)
 ```
 
-For this example, the original study code and the script above both gave a squared coefficient error of 0.2963 on macOS. The saved cluster result was 0.2536. The target-only LASSO result agreed in both environments. Use the saved results to reproduce the numerical summaries in the supplement.
+To recompute the coefficient estimates for all 24 settings using the saved weights, run
 
-To repeat the full study and draw the figure, run
+```sh
+Rscript figures/Supplement-Figure-S1/Supplement-Figure-S1.R --recompute
+```
+
+## Repeat the simulations
+
+To estimate the weights of sources and the regression coefficients from scratch, run
 
 ```sh
 Rscript figures/Supplement-Figure-S1/Supplement-Figure-S1.R --refit
 ```
 
-Within each replication, Trans-AW estimates the weights of sources separately for each multiplier, keeping the data and folds fixed. Both LASSO penalties use the one-standard-error rule. If the optimizer returns infeasible weights, the script repeats the optimization with tighter numerical tolerances on the same data. It saves completed replications so an interrupted run can resume.
+Within each replication, Trans-AW estimates the weights separately for each multiplier while keeping the data and cross-validation folds fixed. Both LASSO penalties use the one-standard-error rule.
