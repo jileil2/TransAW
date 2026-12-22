@@ -86,7 +86,7 @@ The scripts download the authors’ code at fixed revisions and save it in `resu
 
 For Trans-LASSO, the effective aggregation weights are the coefficients in the convex combination that defines the final estimator. We track them through the successive updates because the last iteration alone can give different weights. The [kinase diagnostics](data/kinase-trans-lasso-diagnostics.rds) include the results for each candidate.
 
-The [data README](data/README.md) describes the public kinase data, fingerprints, and saved results.
+The [kinase data](data/kinase-panel.csv) contain one row per compound, with the 256 Morgan fingerprint bits followed by the inhibition measurements for p38α and the nine source kinases. The [data README](data/README.md) describes the columns, scaffold splits, and saved results.
 
 ## License
 

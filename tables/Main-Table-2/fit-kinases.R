@@ -35,7 +35,7 @@ fit_split <- function(i, panel, partitions) {
 kinase_fits <- function(component, splits = 1:100) {
   component <- match.arg(component, c("predictions", "weights"))
   stopifnot(length(splits) > 0L, all(splits %in% 1:100), !anyDuplicated(splits))
-  panel <- read.csv("data/kinase-panel.csv.gz", check.names = FALSE)
+  panel <- read.csv("data/kinase-panel.csv", check.names = FALSE)
   partitions <- read.csv("data/scaffold-splits.csv.gz")
   folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "kinase-fits-one-se")
   dir.create(folder, recursive = TRUE, showWarnings = FALSE)

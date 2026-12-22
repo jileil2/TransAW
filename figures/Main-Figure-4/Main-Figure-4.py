@@ -1,6 +1,5 @@
 """Draw the three molecular environments in Figure 4."""
 import csv
-import gzip
 import json
 import os
 import subprocess
@@ -17,7 +16,7 @@ with open("data/selected-environments.csv") as stream:
     examples = list(csv.DictReader(stream))
 with open("data/compound-structures.csv") as stream:
     structures = {row["compound"]: row["smiles"] for row in csv.DictReader(stream)}
-with gzip.open("data/kinase-panel.csv.gz", "rt") as stream:
+with open("data/kinase-panel.csv", newline="") as stream:
     panel = list(csv.DictReader(stream))
 
 generator = rdFingerprintGenerator.GetMorganGenerator(

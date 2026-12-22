@@ -8,4 +8,4 @@ Run from the repository root:
 Rscript figures/Main-Figure-3/Main-Figure-3.R
 ```
 
-The script reads `data/kinase-panel.csv.gz` and writes the PDF, TikZ source, and ordered measurements to `results/Main-Figure-3/`.
+The script reads `data/kinase-panel.csv` and writes the PDF, TikZ source, and ordered measurements to `results/Main-Figure-3/`.

@@ -11,7 +11,7 @@ fit_full_sample <- function() {
   path <- file.path(folder, "fit.rds")
   if (file.exists(path)) return(readRDS(path))
 
-  panel <- read.csv("data/kinase-panel.csv.gz", check.names = FALSE)
+  panel <- read.csv("data/kinase-panel.csv", check.names = FALSE)
   d <- prepare_kinases(panel)
   dat <- benchmark_input(d$target, d$sources)
   seed <- 20261118L
