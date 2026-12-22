@@ -1,8 +1,8 @@
 library(TransAW)
 source("tables/Main-Table-2/kinase-design.R")
-source("methods/target-lasso.R")
-source("methods/kinase-trans-aw.R")
-source("methods/riw-tl.R")
+source("figures/Main-Figure-1/target-lasso.R")
+source("tables/Main-Table-2/kinase-trans-aw.R")
+source("figures/Main-Figure-1/riw-tl.R")
 source("tables/Main-Table-2/kinase-trans-lasso.R")
 
 fit_split <- function(i, panel, partitions) {

@@ -1,5 +1,5 @@
 # Li, Cai and Li's implementation and two-fit simulation example.
-source("methods/trans-lasso-weights.R")
+source("figures/Main-Figure-1/trans-lasso-weights.R")
 tl_reference <- NULL
 load_tl_reference <- function() {
   folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "reference")

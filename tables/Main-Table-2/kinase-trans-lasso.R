@@ -1,5 +1,5 @@
 # Run the authors' original code on the prepared kinase data.
-source("methods/trans-lasso.R")
+source("figures/Main-Figure-1/trans-lasso.R")
 
 fit_author_trans_lasso <- function(dat, seed = 20261118L, return_sources = FALSE) {
   fit <- fit_trans_lasso_reference(dat, seed)

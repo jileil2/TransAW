@@ -1,9 +1,9 @@
 library(TransAW)
 source("tables/Main-Table-2/kinase-design.R")
 source("tables/Main-Table-2/kinase-trans-lasso.R")
-source("methods/target-lasso.R")
-source("methods/kinase-trans-aw.R")
-source("methods/riw-tl.R")
+source("figures/Main-Figure-1/target-lasso.R")
+source("tables/Main-Table-2/kinase-trans-aw.R")
+source("figures/Main-Figure-1/riw-tl.R")
 
 fit_full_sample <- function() {
   folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "full-sample-one-se")

@@ -1,5 +1,5 @@
 # Report coefficient aggregation separately from dominant-candidate weights of sources.
-source("methods/trans-lasso-weights.R")
+source("figures/Main-Figure-1/trans-lasso-weights.R")
 diagnostics <- readRDS("data/kinase-trans-lasso-diagnostics.rds")
 full <- diagnostics[[1]]
 kinases <- c("FYN", "YES", "LCK", "P38beta", "P38gamma", "P38delta", "Aurora-A", "AKT1", "MAPKAPK3")

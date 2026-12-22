@@ -1,5 +1,5 @@
 # Recompute dataset-level weights from the saved, verified candidate diagnostics.
-source("methods/trans-lasso-weights.R")
+source("figures/Main-Figure-1/trans-lasso-weights.R")
 saved <- readRDS("data/kinase-trans-lasso-diagnostics.rds")
 rows <- dominant <- list()
 kinases <- c("FYN", "YES", "LCK", "P38beta", "P38gamma", "P38delta", "Aurora-A", "AKT1", "MAPKAPK3")

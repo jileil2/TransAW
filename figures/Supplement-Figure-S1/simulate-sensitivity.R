@@ -1,5 +1,5 @@
 source("figures/Main-Figure-1/simulation-design.R")
-source("methods/target-lasso.R")
+source("figures/Main-Figure-1/target-lasso.R")
 
 # Reuse the data and cross-validation folds as the penalty multiplier changes.
 sensitivity_replication <- function(n, m, h, replication,

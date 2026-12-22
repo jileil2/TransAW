@@ -1,8 +1,8 @@
 library(TransAW)
 source("figures/Main-Figure-1/simulation-design.R")
-source("methods/target-lasso.R")
-source("methods/trans-lasso.R")
-source("methods/riw-tl.R")
+source("figures/Main-Figure-1/target-lasso.R")
+source("figures/Main-Figure-1/trans-lasso.R")
+source("figures/Main-Figure-1/riw-tl.R")
 
 # One file per method and replication lets a long run resume without refitting.
 simulation_fit <- function(n, m, rep, method, multiplier = .01) {

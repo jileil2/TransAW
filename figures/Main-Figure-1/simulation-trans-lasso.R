@@ -1,2 +1,2 @@
 # Shared, pinned implementation from Li, Cai and Li.
-source("methods/trans-lasso.R")
+source("figures/Main-Figure-1/trans-lasso.R")
