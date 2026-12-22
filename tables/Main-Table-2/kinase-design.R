@@ -10,7 +10,7 @@ prepare_split <- function(panel, partition) {
 }
 
 prepare_kinases <- function(panel, train = seq_len(nrow(panel)), test = integer()) {
-  bits <- as.matrix(panel[, paste0("bit", 0:255)])
+  bits <- as.matrix(panel[, paste0("bit", 1:256)])
   scale_x <- apply(bits[train, , drop = FALSE], 2, sd, na.rm = TRUE)
   keep <- scale_x > 0
   bits <- bits[, keep, drop = FALSE]

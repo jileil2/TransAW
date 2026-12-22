@@ -30,12 +30,12 @@ for row in panel:
     info = rdFingerprintGenerator.AdditionalOutput()
     info.AllocateBitInfoMap()
     fingerprint = generator.GetFingerprint(molecule, additionalOutput=info)
-    assert all(fingerprint[j] == int(row[f"bit{j}"]) for j in range(256))
+    assert all(fingerprint[j] == int(row[f"bit{j + 1}"]) for j in range(256))
     molecules[compound] = molecule
     bit_info[compound] = info.GetBitInfoMap()
     for example in examples:
-        bit = int(example["bit"][3:])
-        for center, radius in bit_info[compound].get(bit, []):
+        index = int(example["bit"][3:]) - 1  # RDKit indexes bits from zero.
+        for center, radius in bit_info[compound].get(index, []):
             if radius != int(example["radius"]):
                 continue
             bonds = list(Chem.FindAtomEnvironmentOfRadiusN(molecule, radius, center))
@@ -59,7 +59,7 @@ for example, color in zip(examples, colors):
     molecule = molecules[compound]
     atoms = json.loads(example["highlighted_atoms"])
     bonds = json.loads(example["highlighted_bonds"])
-    assert (int(example["center"]), int(example["radius"])) in bit_info[compound][int(bit[3:])]
+    assert (int(example["center"]), int(example["radius"])) in bit_info[compound][int(bit[3:]) - 1]
     drawer = rdMolDraw2D.MolDraw2DSVG(620, 350)
     options = drawer.drawOptions()
     options.fixedFontSize = 23

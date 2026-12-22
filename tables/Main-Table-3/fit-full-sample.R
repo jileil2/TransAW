@@ -24,11 +24,11 @@ fit_full_sample <- function() {
                        trans_lasso = selected_source_weights(tl)$weights, riw_tl = riw$mass)
 
   # Express coefficients on the original binary-predictor scale.
-  beta <- matrix(0, 256, 4, dimnames = list(paste0("bit", 0:255),
+  beta <- matrix(0, 256, 4, dimnames = list(paste0("bit", 1:256),
                   c("target_only", "trans_aw", "trans_lasso", "riw_tl")))
   beta[d$retained_predictors, ] <- cbind(target, coef(aw), tl$beta, riw$beta) *
                                   d$sd / d$predictor_scale
-  intercept <- d$mean - drop(colMeans(panel[paste0("bit", 0:255)]) %*% beta)
+  intercept <- d$mean - drop(colMeans(panel[paste0("bit", 1:256)]) %*% beta)
   fit <- list(coefficients = beta, intercept = intercept, source_weights = weights,
               trans_lasso_diagnostics = tl$source_summary,
               seed = seed, n = nrow(panel), p = 256L,

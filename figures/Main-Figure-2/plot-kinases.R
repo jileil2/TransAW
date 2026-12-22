@@ -21,7 +21,7 @@ write_snapshot <- function(snapshot) {
     sprintf(" & \\multicolumn{%d}{c}{Morgan fingerprint bits} & p38$\\alpha$ \\\\", columns),
     sprintf("\\cmidrule(lr){2-%d}", columns + 1),
     table_row("Compound", headings, "inhibition (\\%)"),
-    "\\midrule", rows[1:3], "\\addlinespace[3pt]", rows[4:5],
+    "\\midrule", rows,
     table_row("\\multicolumn{1}{@{}c@{\\hspace{8pt}}}{$\\vdots$}",
               rep("$\\vdots$", length(bits)), "$\\vdots$", gap = "$\\ddots$"),
     "\\bottomrule", "\\end{tabular}", "\\endgroup"
@@ -55,7 +55,7 @@ draw_heatmap <- function(coefficients) {
 
   labels <- c("p38$\\alpha$ (target)", "p38$\\beta$", "MK3", "p38$\\gamma$", "p38$\\delta$",
               "FYN", "YES", "LCK", "Aurora A", "AKT1")
-  ticks <- c(seq(0, 240, 16), 255)
+  ticks <- c(1, seq(16, 256, 16))
   tick_x <- columns[match(ticks, coefficients$bit)] + step / 2
   values <- c(0, 2, 5, 10, 20, 40, 60)
   legend_x <- 274 + 132 * color_position(values)

@@ -38,7 +38,7 @@ generator = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=256)
 assert len(values) == 364
 with output.open("w", newline="") as stream:
     writer = csv.writer(stream, lineterminator="\n")
-    bit_names = [f"bit{i}" for i in range(256)]
+    bit_names = [f"bit{i}" for i in range(1, 257)]
     writer.writerow(["compound", *bit_names, *kinases, "scaffold"])
     for compound, readings in sorted(values.items()):
         mol = Chem.MolFromSmiles(structures[compound])

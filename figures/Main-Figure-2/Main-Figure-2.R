@@ -4,13 +4,12 @@ source("figures/Main-Figure-2/plot-kinases.R")
 panel <- read.csv("data/kinase-inhibition.csv", check.names = FALSE)
 kinases <- c("P38alpha", "P38beta", "MAPKAPK3", "P38gamma", "P38delta",
              "FYN", "YES", "LCK", "Aurora-A", "AKT1")
-fingerprints <- as.matrix(panel[paste0("bit", 0:255)])
+fingerprints <- as.matrix(panel[paste0("bit", 1:256)])
 
-# Panel (a) includes the three compounds from Figure 4.
-compounds <- c("CHEMBL95502", "CHEMBL275666", "CHEMBL275798",
-               "CHEMBL266707", "CHEMBL313417")
-shown <- c(1, 5, 15, 19, 21, 28, 36, 40, 51, 61, 64, 76,
-           90, 107, 110, 133, 147, 155, 173, 193, 204, 215, 223, 242)
+# Choose five examples that show variation across the displayed bits.
+compounds <- c("CHEMBL220241", "CHEMBL269827", "CHEMBL373751",
+               "CHEMBL476351", "CHEMBL505915")
+shown <- c(1:12, 245:256)
 snapshot <- panel[match(compounds, panel$compound),
                   c("compound", paste0("bit", shown), "P38alpha")]
 
@@ -28,6 +27,6 @@ cat(sprintf("%d of %d coefficients are below 2 pp in absolute value.\n",
 folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Main-Figure-2")
 dir.create(folder, recursive = TRUE, showWarnings = FALSE)
 write.csv(snapshot, file.path(folder, "snapshot.csv"), row.names = FALSE)
-coefficients <- data.frame(bit = which(varying) - 1L, estimates, check.names = FALSE)
+coefficients <- data.frame(bit = which(varying), estimates, check.names = FALSE)
 write.csv(coefficients, file.path(folder, "ols-coefficients.csv"), row.names = FALSE)
 draw_kinase_figure(snapshot, coefficients, folder)

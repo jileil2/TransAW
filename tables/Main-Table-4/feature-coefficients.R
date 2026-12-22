@@ -1,13 +1,13 @@
 write_feature_table <- function(fit, stem) {
   examples <- read.csv("data/intermediate/fingerprint-examples.csv")
-  bits <- examples$bit
+  bits <- as.integer(sub("^bit", "", examples$bit))
   estimates <- fit$coefficients[bits, "trans_aw"]
   labels <- sub(" environment$", " motif", examples$environment_label)
   labels <- gsub("--", "–", labels, fixed = TRUE)
   frequency <- with(examples, sprintf("%d/%d (%.1f%%)", fragment_compounds,
                                       bit_compounds, 100 * environment_coverage))
 
-  result <- data.frame(bit = as.integer(sub("^bit", "", bits)),
+  result <- data.frame(bit = bits,
                        environment = labels, trans_aw_pp = estimates, frequency = frequency)
   write.csv(result, paste0(stem, ".csv"), row.names = FALSE)
 

@@ -9,7 +9,7 @@ The [preparation](preparation/) folder contains the script that builds the datas
 | Columns | Description |
 | --- | --- |
 | `compound` | ChEMBL identifier of the parent compound. |
-| `bit0`–`bit255` | A 256-bit Morgan fingerprint of radius two. A bit equals 1 if at least one local molecular environment maps to it and 0 otherwise. |
+| `bit1`–`bit256` | A radius-two Morgan fingerprint. Columns 1 through 256 correspond to RDKit indices 0 through 255. A bit equals 1 if at least one local molecular environment maps to it and 0 otherwise. |
 | `P38alpha` | Percent inhibition of the target kinase p38α at 1 μM. |
 | `P38beta`, `MAPKAPK3`, `P38gamma`, `P38delta`, `FYN`, `YES`, `LCK`, `Aurora-A`, `AKT1` | Percent inhibition of the nine source kinases at 1 μM. `MAPKAPK3` denotes MK3. |
 | `scaffold` | Generic Bemis–Murcko scaffold identifier used to group compounds for training and testing. |
@@ -18,7 +18,7 @@ The following example reads the fingerprint matrix and the target response from 
 
 ```r
 panel <- read.csv("data/kinase-inhibition.csv", check.names = FALSE)
-x <- as.matrix(panel[paste0("bit", 0:255)])
+x <- as.matrix(panel[paste0("bit", 1:256)])
 rownames(x) <- panel$compound
 y <- panel$P38alpha
 ```
