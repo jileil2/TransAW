@@ -15,7 +15,7 @@ kinases = ["P38alpha", "P38beta", "MAPKAPK3", "P38gamma", "P38delta",
            "FYN", "YES", "LCK", "Aurora-A", "AKT1"]
 assays = {k + " mean inhibition at 1 uM [Nanosyn]": k for k in kinases}
 archive = Path(sys.argv[1])
-output = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("data/kinase-panel.csv")
+output = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("data/kinase-inhibition.csv")
 with archive.open("rb") as stream:
     if hashlib.file_digest(stream, "sha256").hexdigest() != "81d7f9f82f7ee8e6b0f38dafe523da7254aaabe9449758a056372511d7868ad0":
         raise ValueError("Expected the pinned PKIS screening archive (see data/README.md).")
@@ -49,7 +49,9 @@ with output.open("w", newline="") as stream:
         inhibition = [mean(readings[k]) for k in kinases]
         writer.writerow([compound, *bits, *inhibition, scaffold])
 
-with output.with_name("compound-structures.csv").open("w", newline="") as stream:
+smiles_file = output.parent / "preparation" / "compound-smiles.csv"
+smiles_file.parent.mkdir(exist_ok=True)
+with smiles_file.open("w", newline="") as stream:
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(["compound", "smiles"])
     writer.writerows(sorted(structures.items()))

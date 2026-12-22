@@ -2,7 +2,7 @@
 source("tables/Main-Table-2/kinase-summaries.R")
 source("tables/kinase-tables.R")
 
-predictions <- readRDS("data/kinase-test-predictions.rds")
+predictions <- readRDS("data/intermediate/test-predictions.rds")
 errors <- kinase_errors(predictions)
 folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Main-Table-2")
 dir.create(folder, recursive = TRUE, showWarnings = FALSE)

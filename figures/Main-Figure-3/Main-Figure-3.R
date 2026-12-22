@@ -1,6 +1,6 @@
 # Figure 3. Observed inhibition, with compounds clustered across ten assays.
 source("figures/plot-device.R")
-panel <- read.csv("data/kinase-panel.csv", check.names = FALSE)
+panel <- read.csv("data/kinase-inhibition.csv", check.names = FALSE)
 folder <- file.path(Sys.getenv("TRANSAW_WORKDIR", "results"), "Main-Figure-3")
 dir.create(folder, recursive = TRUE, showWarnings = FALSE)
 kinases <- c("P38alpha", "P38beta", "MAPKAPK3", "P38gamma", "P38delta", "FYN", "YES", "LCK", "Aurora-A", "AKT1")

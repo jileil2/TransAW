@@ -1,5 +1,5 @@
 write_feature_table <- function(fit, stem) {
-  environments <- read.csv("data/selected-environments.csv")
+  environments <- read.csv("data/intermediate/fingerprint-examples.csv")
   labels <- sprintf("%s (bit %s)", environments$environment_label,
                     sub("bit", "", environments$bit, fixed = TRUE))
   beta <- fit$coefficients[environments$bit, "trans_aw"]

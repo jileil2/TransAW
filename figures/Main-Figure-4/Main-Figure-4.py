@@ -12,11 +12,11 @@ from rdkit.Chem.Draw import rdMolDraw2D
 
 folder = Path(os.environ.get("TRANSAW_WORKDIR", "results")) / "Main-Figure-4"
 folder.mkdir(parents=True, exist_ok=True)
-with open("data/selected-environments.csv") as stream:
+with open("data/intermediate/fingerprint-examples.csv") as stream:
     examples = list(csv.DictReader(stream))
-with open("data/compound-structures.csv") as stream:
+with open("data/preparation/compound-smiles.csv") as stream:
     structures = {row["compound"]: row["smiles"] for row in csv.DictReader(stream)}
-with open("data/kinase-panel.csv", newline="") as stream:
+with open("data/kinase-inhibition.csv", newline="") as stream:
     panel = list(csv.DictReader(stream))
 
 generator = rdFingerprintGenerator.GetMorganGenerator(

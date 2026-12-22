@@ -1,14 +1,8 @@
 # Kinase inhibition data
 
-The analysis predicts p38α inhibition from measurements on the GSK Published Kinase Inhibitor Set. The ten Nanosyn assays measured inhibition at 1 μM in the same 364 compounds. The original study describes the library and the screens. [Elkins et al. (2016)](https://doi.org/10.1038/nbt.3374)
+**Start with [kinase-inhibition.csv](kinase-inhibition.csv).** Each row represents one of 364 compounds in the GSK Published Kinase Inhibitor Set. The 256 Morgan fingerprint bits are followed by measurements of percent inhibition at 1 μM for p38α and nine source kinases.
 
-**Dataset citation.** Hersey, A. (2012). *Compounds: GSK PKIS; Assays: Nanosyn kinase panel*. ChEMBL, EMBL-EBI. Accession CHEMBL1961873. [Dataset DOI](https://doi.org/10.6019/CHEMBL1961873) · [ChEMBL record](https://www.ebi.ac.uk/chembl/explore/document/CHEMBL1961873)
-
-The analysis used the archived PKIS1 export distributed by Spencer Ericksen and colleagues. The pinned file preserves the parent compound identifiers, structures, assay names and observed values used here. [Archived screening records](https://github.com/SpencerEricksen/informers/blob/5fd3934f5789c371026fc9eece1846ff1294122b/data/original_data/pkis1/PKIS_screening_data.csv.gz)
-
-## Compound data
-
-[kinase-panel.csv](kinase-panel.csv) contains one row per compound. The columns follow the order below.
+## Analysis table
 
 | Columns | Description |
 | --- | --- |
@@ -21,26 +15,39 @@ The analysis used the archived PKIS1 export distributed by Spencer Ericksen and 
 To read the fingerprints and the target response in R, run the following from the repository root.
 
 ```r
-panel <- read.csv("data/kinase-panel.csv", check.names = FALSE)
+panel <- read.csv("data/kinase-inhibition.csv", check.names = FALSE)
 x <- as.matrix(panel[paste0("bit", 0:255)])
 rownames(x) <- panel$compound
 y <- panel$P38alpha
 ```
 
-## Related files
+## Raw data and preparation
+
+The [original PKIS screening records](https://github.com/SpencerEricksen/informers/blob/5fd3934f5789c371026fc9eece1846ff1294122b/data/original_data/pkis1/PKIS_screening_data.csv.gz) are available from the archive maintained by Spencer Ericksen and colleagues. The [preparation script](preparation/prepare-kinase-data.py) averages repeated measurements for each compound and kinase, then calculates Morgan fingerprints and generic Bemis–Murcko scaffolds.
+
+To rebuild the table, download the archived file and run the following command from the repository root. We used Python 3.11 and RDKit 2024.09.6.
+
+```sh
+python3 data/preparation/prepare-kinase-data.py PKIS_screening_data.csv.gz
+```
+
+The [preparation folder](preparation/) also contains the [compound structures](preparation/compound-smiles.csv) in SMILES notation and the [training and test assignments](preparation/scaffold-splits.csv.gz) for all 100 scaffold splits. Each split holds out 109 compounds from the target assay and retains all nine source assays.
+
+## Intermediate results
+
+The [intermediate folder](intermediate/) contains the saved results used to reproduce the kinase analysis.
 
 | File | Contents |
 | --- | --- |
-| `scaffold-splits.csv.gz` | Training and test compound identifiers for each of the 100 partitions. The saved training row order and fixed fitting seeds determine the internal cross-fitting, CV, and aggregation splits. Each split holds out 109 compounds and uses the full source assays. |
-| `kinase-test-predictions.rds` | Compound-level predictions on the 100 test splits, including missing RIW-TL predictions on its 14 unsuccessful splits. Used to compute RMSE. |
-| `full-sample-fit.rds` | Full-sample regression coefficients, intercept offsets from centering and rescaling, and weights of sources. |
-| `compound-structures.csv` | Parent compound SMILES for the 364 compounds. |
-| `selected-environments.csv` | The three illustrated fingerprint environments, example compounds, highlighted atom/bond indices, and coverage counts. |
+| [test-predictions.rds](intermediate/test-predictions.rds) | Predictions for each test compound across the 100 splits. RIW-TL returned predictions for 86 splits. |
+| [full-sample-estimates.rds](intermediate/full-sample-estimates.rds) | Regression coefficients, intercepts and weights of sources estimated using all 364 compounds. |
+| [trans-lasso-diagnostics.rds](intermediate/trans-lasso-diagnostics.rds) | Candidate subsets and aggregation weights for Trans-LASSO in the full sample and each split. |
+| [fingerprint-examples.csv](intermediate/fingerprint-examples.csv) | Molecular environments, example compounds and coverage counts for bits 204, 242 and 215. |
 
-To rebuild the panel, download the pinned screening file and run the following from the repository root. The preparation script checks the input checksum, averages repeated readings within each compound and assay, and computes fingerprints and generic Bemis–Murcko scaffold identifiers. The original preparation used Python 3.11 and RDKit 2024.09.6.
+## Data source and license
 
-```sh
-python3 data/prepare-panel.py PKIS_screening_data.csv.gz
-```
+Hersey, A. (2012). *Compounds: GSK PKIS; Assays: Nanosyn kinase panel*. ChEMBL, EMBL-EBI. Accession CHEMBL1961873. [Dataset DOI](https://doi.org/10.6019/CHEMBL1961873) · [ChEMBL record](https://www.ebi.ac.uk/chembl/explore/document/CHEMBL1961873)
+
+[Elkins et al. (2016)](https://doi.org/10.1038/nbt.3374) describe the compound library and the kinase assays.
 
 The prepared measurements and derived compound features are distributed under the ChEMBL data license, Creative Commons Attribution–ShareAlike 3.0 Unported. [ChEMBL licensing](https://chembl.gitbook.io/chembl-interface-documentation/about#data-licensing) · [License terms](https://creativecommons.org/licenses/by-sa/3.0/)

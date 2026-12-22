@@ -4,6 +4,8 @@ This repository contains the R package and reproducibility materials for *Adapti
 
 Trans-AW uses the target data to learn how much information to borrow from each source. For a given set of weights, it selects predictors by weighted LASSO and estimates their coefficients by least squares. It chooses the weights by minimizing penalized prediction loss on the target data. Two-fold cross-fitting and a Neyman-orthogonal correction reduce the effect of estimating the weights. A sparse adjustment accounts for remaining differences between the target and the sources.
 
+**[Kinase inhibition data](data/kinase-inhibition.csv)** · 364 compounds, 256 Morgan fingerprint bits and 10 kinase assays. See the [data guide](data/README.md) for column definitions, the original screening records and saved results.
+
 ## R package
 
 ```r
@@ -84,9 +86,7 @@ The scripts download the authors’ code at fixed revisions and save it in `resu
 - **Trans-LASSO** combines candidate estimators by Q-aggregation. In each internal split, we identify the candidate with the largest effective aggregation weight. We assign its selected sources weights proportional to their sample sizes. If the target-only candidate has the largest weight, every source receives zero. We average the two vectors without further normalization.
 - **RIW-TL** sums the observation-level importance weights within each source and normalizes the totals across sources.
 
-For Trans-LASSO, the effective aggregation weights are the coefficients in the convex combination that defines the final estimator. We track them through the successive updates because the last iteration alone can give different weights. The [kinase diagnostics](data/kinase-trans-lasso-diagnostics.rds) include the results for each candidate.
-
-The [kinase data](data/kinase-panel.csv) contain one row per compound, with the 256 Morgan fingerprint bits followed by the inhibition measurements for p38α and the nine source kinases. The [data README](data/README.md) describes the columns, scaffold splits, and saved results.
+For Trans-LASSO, the effective aggregation weights are the coefficients in the convex combination that defines the final estimator. We track them through the successive updates because the last iteration alone can give different weights. The [kinase diagnostics](data/intermediate/trans-lasso-diagnostics.rds) include the results for each candidate.
 
 ## License
 

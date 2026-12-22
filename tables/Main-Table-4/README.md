@@ -8,4 +8,4 @@ Run from the repository root:
 Rscript tables/Main-Table-4/Main-Table-4-from-rds.R
 ```
 
-This uses `data/full-sample-fit.rds` and `data/selected-environments.csv`. To use a fresh full-sample fit, run `Rscript tables/Main-Table-4/Main-Table-4.R`. The CSV and LaTeX output are written to `results/Main-Table-4/`.
+This uses `data/intermediate/full-sample-estimates.rds` and `data/intermediate/fingerprint-examples.csv`. To use a fresh full-sample fit, run `Rscript tables/Main-Table-4/Main-Table-4.R`. The CSV and LaTeX output are written to `results/Main-Table-4/`.
