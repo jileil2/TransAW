@@ -1,16 +1,20 @@
 write_feature_table <- function(fit, stem) {
-  environments <- read.csv("data/intermediate/fingerprint-examples.csv")
-  labels <- sprintf("%s (bit %s)", environments$environment_label,
-                    sub("bit", "", environments$bit, fixed = TRUE))
-  beta <- fit$coefficients[environments$bit, "trans_aw"]
-  coverage <- with(environments, sprintf("%d/%d (%.1f%%)", fragment_compounds,
-                                         bit_compounds, 100 * environment_coverage))
-  result <- data.frame(bit = environments$bit, environment = labels,
-                       trans_aw = beta, coverage = coverage)
+  examples <- read.csv("data/intermediate/fingerprint-examples.csv")
+  bits <- examples$bit
+  estimates <- fit$coefficients[bits, "trans_aw"]
+  labels <- sub(" environment$", " motif", examples$environment_label)
+  labels <- gsub("--", "–", labels, fixed = TRUE)
+  frequency <- with(examples, sprintf("%d/%d (%.1f%%)", fragment_compounds,
+                                      bit_compounds, 100 * environment_coverage))
+
+  result <- data.frame(bit = as.integer(sub("^bit", "", bits)),
+                       environment = labels, trans_aw_pp = estimates, frequency = frequency)
   write.csv(result, paste0(stem, ".csv"), row.names = FALSE)
-  rows <- sprintf("%s & %.2f & %s \\\\", labels, beta,
-                  gsub("%", "\\%", coverage, fixed = TRUE))
-  writeLines(c("\\begin{tabular}{lrr}",
-               "Molecular environment & Trans-AW & Coverage \\\\",
+
+  rows <- sprintf("%d & %s & $%.2f$ & %s \\\\", result$bit,
+                  gsub("–", "--", labels, fixed = TRUE), estimates,
+                  gsub("%", "\\%", frequency, fixed = TRUE))
+  writeLines(c("\\begin{tabular}{llrr}",
+               "Fingerprint bit & Molecular environment & $\\widehat{\\beta}$ (pp) & Frequency \\\\",
                rows, "\\end{tabular}"), paste0(stem, ".tex"))
 }

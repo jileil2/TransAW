@@ -1,4 +1,4 @@
-"bit","environment","trans_aw","coverage"
-"bit204","Substituted imidazole junction (bit 204)",14.3940798173437,"26/34 (76.5%)"
-"bit242","Trifluoromethylphenyl environment (bit 242)",9.07598429528379,"21/27 (77.8%)"
-"bit215","Aryl--heteroaryl junction (bit 215)",8.35180923163164,"53/66 (80.3%)"
+"bit","environment","trans_aw_pp","frequency"
+204,"Substituted imidazole junction",14.3940798173437,"26/34 (76.5%)"
+242,"Trifluoromethylphenyl motif",9.07598429528379,"21/27 (77.8%)"
+215,"Aryl–heteroaryl junction",8.35180923163164,"53/66 (80.3%)"

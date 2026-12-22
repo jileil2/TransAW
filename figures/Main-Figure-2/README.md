@@ -1,12 +1,11 @@
-# Figure 2. Test error on held-out compounds
+# Figure 2. Molecular fingerprints and kinase inhibition
 
-Each row of the saved data contains test root mean squared error (RMSE), in percentage points of inhibition, on the 109 held-out compounds in one random 70:30 training–test split. Compounds sharing the same generic Bemis–Murcko scaffold are assigned to the same partition. The plot compares four methods across 100 splits. The saved one-SE analysis has 100 completed splits for target-only lasso, Trans-lasso, and Trans-AW, and 86 for RIW-TL. Missing predictions remain in the saved data.
+[Panel (a)](Main-Figure-2.pdf) shows how the chemical structure of a compound enters the regression. For five compounds, the [snapshot](snapshot.csv) pairs 24 of the 256 Morgan fingerprint bits with observed p38α inhibition at 1 μM.
 
-Run either command from the repository root. The first reads the manuscript data in `Main-Figure-2.rds`. The second refits Trans-AW with the package and the benchmark methods with their respective implementations.
+For panel (b), we regressed percent inhibition on the fingerprint bits separately for each kinase by ordinary least squares. Bits 81 and 100 were constant across all 364 compounds. Across the ten assays, 759 of the 2,540 estimated coefficients were smaller than 2 percentage points in absolute value. The heatmap shows their magnitudes. The [coefficient table](ols-coefficients.csv) retains their signs.
+
+Run the following command from the repository root to reproduce both panels from the [kinase data](../../data/kinase-inhibition.csv).
 
 ```sh
-Rscript figures/Main-Figure-2/Main-Figure-2-from-rds.R
 Rscript figures/Main-Figure-2/Main-Figure-2.R
 ```
-
-The PDF and its TikZ source and saved R data are included here. The scripts write new files to `results/Main-Figure-2/` by default. See the [setup instructions](../../README.md#refit-the-analyses) before running a full analysis.

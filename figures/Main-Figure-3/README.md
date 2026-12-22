@@ -1,11 +1,13 @@
-# Figure 3. Observed kinase inhibition
+# Figure 3. Prediction of p38α inhibition
 
-The heatmap contains 364 compounds and ten kinase assays. Compounds are ordered by complete-linkage hierarchical clustering using Euclidean distances between their ten-assay inhibition profiles. Kinase rows remain in a fixed order and share one color scale.
+[Figure 3](Main-Figure-3.pdf) compares test root mean squared error (RMSE) across 100 random 70:30 training–test splits. In each split, compounds with the same molecular scaffold stayed together. The target training set comprised 255 compounds, leaving 109 for testing. All nine source assays retained the full library of 364 compounds.
 
-Run from the repository root:
+The boxplots and [Table 2](../../tables/Main-Table-2/) use the same [test predictions](../../data/intermediate/test-predictions.rds). RMSE is expressed in percentage points of inhibition. RIW-TL produced predictions for 86 splits and the other methods for all 100.
+
+To draw the boxplots from the saved predictions, run
 
 ```sh
-Rscript figures/Main-Figure-3/Main-Figure-3.R
+Rscript figures/Main-Figure-3/Main-Figure-3-from-rds.R
 ```
 
-The script reads `data/kinase-inhibition.csv` and writes the PDF, TikZ source, and ordered measurements to `results/Main-Figure-3/`.
+To repeat the prediction study, follow the [setup instructions](../../README.md#refit-the-analyses) and run `Rscript figures/Main-Figure-3/Main-Figure-3.R`.

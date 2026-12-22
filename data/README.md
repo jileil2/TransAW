@@ -1,18 +1,20 @@
 # Kinase inhibition data
 
-**Start with [kinase-inhibition.csv](kinase-inhibition.csv).** Each row represents one of 364 compounds in the GSK Published Kinase Inhibitor Set. The 256 Morgan fingerprint bits are followed by measurements of percent inhibition at 1 μM for p38α and nine source kinases.
+**[kinase-inhibition.csv](kinase-inhibition.csv)** is the dataset used in Section 5. Each row represents one of 364 compounds in the GSK Published Kinase Inhibitor Set. The aim is to predict p38α inhibition from molecular structure, using measurements from nine other kinases to improve prediction.
+
+The [preparation](preparation/) folder contains the script that builds the dataset, the chemical structures, and the assignments to training and test sets. The [intermediate](intermediate/) folder contains predictions, estimates, and molecular annotations used to reproduce the figures and tables.
 
 ## Analysis table
 
 | Columns | Description |
 | --- | --- |
 | `compound` | ChEMBL identifier of the parent compound. |
-| `bit0`–`bit255` | The 256 binary features of the radius-two Morgan fingerprint. A value of 1 indicates that at least one molecular environment maps to that bit. |
+| `bit0`–`bit255` | A 256-bit Morgan fingerprint of radius two. A bit equals 1 if at least one local molecular environment maps to it and 0 otherwise. |
 | `P38alpha` | Percent inhibition of the target kinase p38α at 1 μM. |
 | `P38beta`, `MAPKAPK3`, `P38gamma`, `P38delta`, `FYN`, `YES`, `LCK`, `Aurora-A`, `AKT1` | Percent inhibition of the nine source kinases at 1 μM. `MAPKAPK3` denotes MK3. |
 | `scaffold` | Generic Bemis–Murcko scaffold identifier used to group compounds for training and testing. |
 
-To read the fingerprints and the target response in R, run the following from the repository root.
+The following example reads the fingerprint matrix and the target response from the repository root.
 
 ```r
 panel <- read.csv("data/kinase-inhibition.csv", check.names = FALSE)
@@ -21,7 +23,7 @@ rownames(x) <- panel$compound
 y <- panel$P38alpha
 ```
 
-## Raw data and preparation
+## Original screening records
 
 The [original PKIS screening records](https://github.com/SpencerEricksen/informers/blob/5fd3934f5789c371026fc9eece1846ff1294122b/data/original_data/pkis1/PKIS_screening_data.csv.gz) are available from the archive maintained by Spencer Ericksen and colleagues. The [preparation script](preparation/prepare-kinase-data.py) averages repeated measurements for each compound and kinase, then calculates Morgan fingerprints and generic Bemis–Murcko scaffolds.
 
@@ -31,18 +33,16 @@ To rebuild the table, download the archived file and run the following command f
 python3 data/preparation/prepare-kinase-data.py PKIS_screening_data.csv.gz
 ```
 
-The [preparation folder](preparation/) also contains the [compound structures](preparation/compound-smiles.csv) in SMILES notation and the [training and test assignments](preparation/scaffold-splits.csv.gz) for all 100 scaffold splits. Each split holds out 109 compounds from the target assay and retains all nine source assays.
+The script also saves the [compound structures](preparation/compound-smiles.csv) in SMILES notation. The [100 training–test splits](preparation/scaffold-splits.csv.gz) are supplied separately. In each split, 255 compounds form the target training set and 109 form the test set. Compounds with the same scaffold stay together. All nine source assays retain all 364 compounds.
 
 ## Intermediate results
 
-The [intermediate folder](intermediate/) contains the saved results used to reproduce the kinase analysis.
-
 | File | Contents |
 | --- | --- |
-| [test-predictions.rds](intermediate/test-predictions.rds) | Predictions for each test compound across the 100 splits. RIW-TL returned predictions for 86 splits. |
-| [full-sample-estimates.rds](intermediate/full-sample-estimates.rds) | Regression coefficients, intercepts and weights of sources estimated using all 364 compounds. |
+| [test-predictions.rds](intermediate/test-predictions.rds) | Predictions for each test compound, used to calculate the errors in Figure 3 and Table 2. |
+| [full-sample-estimates.rds](intermediate/full-sample-estimates.rds) | Regression coefficients, intercepts, and weights of sources from the analysis of all 364 compounds. |
 | [trans-lasso-diagnostics.rds](intermediate/trans-lasso-diagnostics.rds) | Candidate subsets and aggregation weights for Trans-LASSO in the full sample and each split. |
-| [fingerprint-examples.csv](intermediate/fingerprint-examples.csv) | Molecular environments, example compounds and coverage counts for bits 204, 242 and 215. |
+| [fingerprint-examples.csv](intermediate/fingerprint-examples.csv) | Example compounds, molecular environments, and frequency counts for the three bits in Figure 4 and Table 4. |
 
 ## Data source and license
 
